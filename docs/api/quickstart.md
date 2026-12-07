@@ -90,8 +90,8 @@ print(
 `pred` contains test-period counterfactual predictions $\hat{y}_t^*$.
 `predsd` contains their prediction standard deviations, including model and
 residual uncertainty. In `daily_frame`, `dif` is the pointwise effect
-$\phi_t$, `cumdif` is $\Delta(T)$, and legacy column `cumsd` is the
-cumulative-effect standard error (Student-t scale).
+$\phi_t$, `cumdif` is $\Delta(T)$, and `cumsd` is its standard error, which is
+also the Student-t scale parameter.
 
 ## One-call alternatives
 
@@ -111,8 +111,8 @@ print(one_call_summary.estimate)
 ```
 
 The functional API instead returns a comprehensive `TBRResults` object. Its
-scalar aliases are `estimate`, `conf_int_lower`, `conf_int_upper`, and the
-legacy property `pvalue`, which is a posterior probability rather than a
+scalar aliases are `estimate`, `conf_int_lower`, `conf_int_upper`, and
+`pvalue`. Despite its name, `pvalue` is a posterior probability, not a
 frequentist p-value.
 
 ```python

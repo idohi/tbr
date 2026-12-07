@@ -113,9 +113,9 @@ def create_tbr_summary(
     ``level`` : ``float64``
         Credibility level.
     ``thres`` : ``float64``
-        Legacy summary name mapped one way from input ``threshold``; stores the
-        effect threshold :math:`\theta` used by the posterior exceedance
-        probability.
+        Effect threshold :math:`\theta` in
+        :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; equals input
+        ``threshold``.
     ``prob`` : ``float64``
         Posterior threshold-exceedance probability
         :math:`P(\Delta(T)>\theta\mid\mathrm{data})`.
@@ -124,9 +124,9 @@ def create_tbr_summary(
     ``beta`` : ``float64``
         Regression slope :math:`\beta_1`.
     ``alpha_beta_cov`` : ``float64``
-        Legacy summary name mapped one way from input ``cov_alpha_beta``;
-        stores the covariance between the estimated regression intercept and
-        slope.
+        Covariance of the intercept and slope estimates,
+        :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; equals input
+        ``cov_alpha_beta``.
     ``var_alpha`` : ``float64``
         Intercept-estimate variance.
     ``var_beta`` : ``float64``
@@ -134,8 +134,8 @@ def create_tbr_summary(
     ``sigma`` : ``float64``
         Residual standard deviation.
     ``t_dist_df`` : ``float64``
-        Legacy summary name mapped one way from input ``degrees_freedom``;
-        stores the residual/pretest-regression Student-t degrees of freedom.
+        Student-t regression degrees of freedom :math:`\nu`; equals input
+        ``degrees_freedom``.
 
     Here :math:`T` is the one-based count of ordered test rows or time points,
     and :math:`\Delta(T)` is the running cumulative sum through the first

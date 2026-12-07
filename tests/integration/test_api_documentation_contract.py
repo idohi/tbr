@@ -18,6 +18,20 @@ CHANGELOG = REPOSITORY_ROOT / "CHANGELOG.md"
 API_REFERENCE = REPOSITORY_ROOT / "docs" / "api" / "api_reference.rst"
 METHODOLOGY = REPOSITORY_ROOT / "docs" / "mathematical_methodology.md"
 MIGRATION_GUIDE = REPOSITORY_ROOT / "docs" / "migration_0_2.md"
+SPHINX_CONFIGURATION = REPOSITORY_ROOT / "docs" / "conf.py"
+UNTRACKED_DOCUMENTATION_DIRECTORIES = tuple(
+    REPOSITORY_ROOT / "docs" / relative_path
+    for relative_path in ("_build", "api/generated", "auto_examples", "to_do")
+)
+RELEASE_SPECIFIC_WORDING = re.compile(
+    r"\blegacy\b"
+    r"|\bretained\s+\d+\.\d+"
+    r"|\bpre-\d+\.\d+"
+    r"|\btbr\s+v?\d+\.\d+"
+    r"|\b\d+\.\d+\.x\b"
+    r"|\b\d+\.\d+\.\d+\.dev\d+\b",
+    re.IGNORECASE,
+)
 AUTOSUMMARY_CLASS_TEMPLATE = (
     REPOSITORY_ROOT / "docs" / "_templates" / "autosummary" / "class.rst"
 )
@@ -611,6 +625,61 @@ def _markdown_table_rows(source: str) -> Sequence[Sequence[str]]:
     return rows
 
 
+def _current_public_text_files() -> Iterable[Path]:
+    """Yield published files that describe the current API."""
+    for root, pattern in (
+        (REPOSITORY_ROOT / "src", "*.py"),
+        (REPOSITORY_ROOT / "docs", "*.md"),
+        (REPOSITORY_ROOT / "docs", "*.rst"),
+        (REPOSITORY_ROOT / "docs", "*.py"),
+        (REPOSITORY_ROOT / "examples", "*.py"),
+    ):
+        for path in sorted(root.rglob(pattern)):
+            if path == MIGRATION_GUIDE or any(
+                directory in path.parents
+                for directory in UNTRACKED_DOCUMENTATION_DIRECTORIES
+            ):
+                continue
+            yield path
+    yield REPOSITORY_ROOT / "README.md"
+
+
+def test_current_public_text_is_release_neutral() -> None:
+    """Describe current names by meaning rather than by release history."""
+    offenders = [
+        f"{path.relative_to(REPOSITORY_ROOT).as_posix()}:{line_number}: "
+        f"{line.strip()}"
+        for path in _current_public_text_files()
+        for line_number, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(), start=1
+        )
+        if RELEASE_SPECIFIC_WORDING.search(line)
+    ]
+
+    assert not offenders, "\n".join(offenders)
+
+
+def test_sphinx_release_falls_back_to_neutral_label() -> None:
+    """Use installed metadata when available and a neutral label otherwise."""
+    source = SPHINX_CONFIGURATION.read_text(encoding="utf-8")
+    fallback_releases = [
+        statement.value.value
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Try)
+        for handler in node.handlers
+        if isinstance(handler.type, ast.Name)
+        and handler.type.id == "PackageNotFoundError"
+        for statement in handler.body
+        if isinstance(statement, ast.Assign)
+        and [target.id for target in statement.targets if isinstance(target, ast.Name)]
+        == ["release"]
+        and isinstance(statement.value, ast.Constant)
+    ]
+
+    assert 'release = package_version("tbr")' in source
+    assert fallback_releases == ["unreleased"]
+
+
 def test_api_reference_has_exact_public_page_inventory() -> None:
     """Keep the intended 20 autosummary pages explicit and ordered."""
     source = API_REFERENCE.read_text(encoding="utf-8")
@@ -1108,15 +1177,21 @@ def test_methodology_uses_student_t_scale_terminology() -> None:
     "symbol",
     ("TBRAnalysis.results_", "core.results.TBRResults.tbr_dataframe"),
 )
-def test_cumsd_schema_documents_legacy_student_t_scale(symbol: str) -> None:
-    """Describe ``cumsd`` by its role while retaining the legacy column name."""
+def test_cumsd_schema_documents_student_t_scale_standard_error(symbol: str) -> None:
+    """Describe ``cumsd`` as the cumulative-effect standard error and t scale."""
     documented_object = _public_documented_object(symbol)
     notes = _numpy_doc_section(inspect.getdoc(documented_object) or "", "Notes")
-    cumsd_description = _schema_entry_description(notes, "cumsd").lower()
+    cumsd_description = _schema_entry_description(notes, "cumsd")
 
-    assert "standard error" in cumsd_description
-    assert "student-t scale" in cumsd_description
-    assert "legacy" in cumsd_description
+    _assert_concepts(
+        cumsd_description,
+        (
+            ("standard error",),
+            ("cumulative effect",),
+            ("student t scale parameter",),
+        ),
+        f"{symbol}.cumsd",
+    )
 
 
 def test_incremental_docstring_avoids_unsupported_sequential_claims() -> None:
@@ -1203,25 +1278,32 @@ SUMMARY_SEMANTIC_SYMBOLS = (
     "create_incremental_tbr_summaries",
 )
 
-LEGACY_SCIENTIFIC_FIELDS = {
+COMPACT_SUMMARY_OUTPUT_FIELDS = {
     "alpha_beta_cov": (
         ("cov_alpha_beta",),
-        ("covariance", "cov"),
-        ("intercept", "alpha", "beta_0"),
-        ("slope", "beta", "beta_1"),
+        ("covariance",),
+        ("intercept",),
+        ("slope",),
     ),
     "thres": (
         ("threshold",),
+        ("effect threshold",),
         ("theta",),
-        ("posterior",),
-        ("probability", "exceedance"),
+        ("delta t",),
     ),
     "t_dist_df": (
         ("degrees_freedom",),
-        ("student t", "t distribution"),
-        ("regression", "residual", "pretest"),
+        ("degrees of freedom",),
+        ("student t",),
+        ("regression",),
     ),
 }
+
+PVALUE_DESCRIPTIONS = (
+    ("core.results.TBRResults", "Attributes"),
+    ("core.results.TBRResults.pvalue", None),
+    ("perform_tbr_analysis", "Notes"),
+)
 
 TYPED_DICT_FIELDS = {
     "TBRResidualStatistics": ("mean", "std", "min", "max", "q25", "median", "q75"),
@@ -1472,16 +1554,43 @@ def test_assumption_check_schema_excludes_returned_test_statistics() -> None:
 
 
 @pytest.mark.parametrize("symbol", SUMMARY_SEMANTIC_SYMBOLS)
-def test_summary_legacy_scientific_fields_define_meaning_and_mapping(
+def test_compact_summary_output_fields_define_meaning_and_mapping(
     symbol: str,
 ) -> None:
-    """Protect compact, local meanings for legacy scientific output names."""
+    """Define compact summary output names by meaning and structured name."""
     documented_object = _public_documented_object(symbol)
     notes = _numpy_doc_section(inspect.getdoc(documented_object) or "", "Notes")
 
-    for field, concepts in LEGACY_SCIENTIFIC_FIELDS.items():
+    for field, concepts in COMPACT_SUMMARY_OUTPUT_FIELDS.items():
         description = _schema_entry_description(notes, field)
         _assert_concepts(description, concepts, f"{symbol}.{field}")
+
+
+@pytest.mark.parametrize(("symbol", "section"), PVALUE_DESCRIPTIONS)
+def test_pvalue_is_documented_as_posterior_exceedance_probability(
+    symbol: str, section: str | None
+) -> None:
+    """Define ``pvalue`` by its Bayesian meaning rather than by its name."""
+    docstring = inspect.getdoc(_public_documented_object(symbol)) or ""
+    if section is None:
+        description = docstring
+    else:
+        body = _numpy_doc_section(docstring, section)
+        description = _numpy_field_description(
+            body, "pvalue"
+        ) or _schema_entry_description(body, "pvalue")
+
+    _assert_concepts(
+        description,
+        (
+            ("posterior probability",),
+            ("cumulative effect",),
+            ("exceeds",),
+            ("threshold",),
+            ("not a frequentist p value",),
+        ),
+        f"{symbol}.pvalue",
+    )
 
 
 @pytest.mark.parametrize(
@@ -1492,8 +1601,8 @@ def test_summary_legacy_scientific_fields_define_meaning_and_mapping(
         "create_subinterval_summary",
     ),
 )
-def test_subinterval_inputs_define_legacy_scientific_columns(symbol: str) -> None:
-    """Define consumed covariance and degrees-of-freedom legacy columns."""
+def test_subinterval_inputs_define_compact_summary_columns(symbol: str) -> None:
+    """Define the consumed covariance and degrees-of-freedom columns."""
     documented_object = _public_documented_object(symbol)
     parameters = _numpy_doc_section(
         inspect.getdoc(documented_object) or "", "Parameters"
@@ -1504,14 +1613,13 @@ def test_subinterval_inputs_define_legacy_scientific_columns(symbol: str) -> Non
         description,
         (
             ("alpha_beta_cov",),
-            ("cov_alpha_beta",),
-            ("covariance", "cov"),
-            ("intercept", "alpha", "beta_0"),
-            ("slope", "beta", "beta_1"),
+            ("covariance",),
+            ("intercept",),
+            ("slope",),
             ("t_dist_df",),
-            ("degrees_freedom",),
-            ("student t", "t distribution"),
-            ("regression", "residual", "pretest"),
+            ("degrees of freedom",),
+            ("student t",),
+            ("regression",),
         ),
         f"{symbol}.tbr_summary",
     )

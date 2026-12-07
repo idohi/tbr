@@ -625,7 +625,7 @@ The following table maps the mathematical notation used in this document to the 
 | $\sqrt{\mathbb{V}[y_t^*]}$ | Prediction standard deviation | `predsd` |
 | $\phi_t = y_t - \hat{y}_t^*$ | Pointwise treatment effect | `dif` |
 | $\sum \phi_t$ | Cumulative treatment effect | `cumdif` |
-| $\sqrt{\mathbb{V}[\Delta(T)]}$ | Cumulative-effect standard error (Student's $t$ scale); legacy column name | `cumsd` |
+| $\sqrt{\mathbb{V}[\Delta(T)]}$ | Cumulative-effect standard error and Student's $t$ scale parameter | `cumsd` |
 | $\sqrt{\mathbb{V}[\hat{y}_t]}$ | Fitted-value standard deviation (pretest); `NaN` in the test period | `estsd` |
 
 ### Summary Output

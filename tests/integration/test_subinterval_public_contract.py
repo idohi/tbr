@@ -261,7 +261,7 @@ def test_subinterval_public_signatures_are_exact():
 
 
 def test_incremental_public_routes_and_signatures_are_exact():
-    """Freeze every incremental callable route and its legacy signature."""
+    """Freeze every incremental callable route and its current signature."""
     analysis_wrapper = analysis_incremental.create_incremental_tbr_summaries
     assert tbr.create_incremental_tbr_summaries is analysis_wrapper
     assert analysis.create_incremental_tbr_summaries is analysis_wrapper
@@ -359,7 +359,7 @@ def test_incremental_public_routes_and_signatures_are_exact():
         functional_functions.compute_interval_estimate_and_ci,
     ],
 )
-def test_canonical_keywords_are_accepted_and_legacy_keywords_are_rejected(
+def test_canonical_keywords_are_accepted_and_removed_keywords_are_rejected(
     route, subinterval_inputs
 ):
     """Accept canonical calls and reject removed names without warnings."""

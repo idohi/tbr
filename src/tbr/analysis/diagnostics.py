@@ -225,7 +225,7 @@ def validate_tbr_model(
     learning_data: Optional[pd.DataFrame] = None,
     alpha: float = 0.05,
 ) -> Dict[str, Any]:
-    """
+    r"""
     Aggregate TBR model-fit, assumption, residual, and prediction diagnostics.
 
     Runs a collection of formal tests and heuristic checks to identify
@@ -240,9 +240,10 @@ def validate_tbr_model(
         ``predsd``, ``dif``, ``cumdif``, ``cumsd``, and ``estsd``.
     tbr_summary : pd.DataFrame
         Non-empty summary containing ``alpha``, ``beta``, ``sigma``,
-        ``var_alpha``, ``var_beta``, legacy covariance column
-        ``alpha_beta_cov``, and legacy degrees-of-freedom column ``t_dist_df``.
-        Values are read from the first row.
+        ``var_alpha``, ``var_beta``, ``alpha_beta_cov`` (covariance of the
+        intercept and slope estimates), and ``t_dist_df`` (Student-t
+        regression degrees of freedom :math:`\nu`). Values are read from the
+        first row.
     learning_data : pd.DataFrame, optional
         Learning-period data containing ``x`` and ``y``. If omitted, rows with
         ``period == 0`` are copied from ``tbr_df``.

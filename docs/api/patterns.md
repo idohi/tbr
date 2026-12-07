@@ -254,7 +254,7 @@ assert test_rows["estsd"].isna().all()
 ```
 
 `predsd` is the counterfactual prediction standard deviation. It differs from
-legacy column `cumsd`, the cumulative-effect standard error (Student-t scale),
+`cumsd`, the cumulative-effect standard error and Student-t scale parameter,
 and from `precision`.
 
 ## Export results

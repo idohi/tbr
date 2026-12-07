@@ -102,12 +102,10 @@ def compute_interval_estimate_and_ci(
         TBR output containing ``period``, ``y``, ``x``, and ``pred``. Rows with
         ``period == 1`` must be in test-row/time-point order.
     tbr_summary : pd.DataFrame
-        Non-empty summary containing ``sigma``, ``t_dist_df``, ``var_alpha``,
-        ``var_beta``, and ``alpha_beta_cov``. The legacy ``t_dist_df`` maps
-        one way from ``degrees_freedom`` and stores residual/pretest-regression
-        Student-t degrees of freedom. The legacy ``alpha_beta_cov`` maps one
-        way from ``cov_alpha_beta`` and stores covariance between the estimated
-        intercept and slope. Values are read from the last row.
+        Non-empty summary containing ``sigma``, ``t_dist_df`` (Student-t
+        regression degrees of freedom :math:`\nu`), ``var_alpha``,
+        ``var_beta``, and ``alpha_beta_cov`` (covariance of the intercept and
+        slope estimates). Values are read from the last row.
     start_position : int
         One-based inclusive position :math:`a` of the first selected test
         observation. Must be at least 1.
@@ -269,7 +267,7 @@ def analyze_multiple_subintervals(
     intervals: List[Tuple[int, int]],
     ci_level: float = 0.80,
 ) -> List[Dict[str, float]]:
-    """
+    r"""
     Analyze multiple subintervals simultaneously for comparative analysis.
 
     This function performs subinterval analysis for multiple time windows within
@@ -285,12 +283,9 @@ def analyze_multiple_subintervals(
         with ``period == 1`` are interpreted as test rows or time points in
         their existing order.
     tbr_summary : pd.DataFrame
-        TBR summary containing ``sigma``, ``t_dist_df``, ``var_alpha``,
-        ``var_beta``, and ``alpha_beta_cov``. The legacy ``t_dist_df`` maps
-        one way from ``degrees_freedom`` and stores residual/pretest-regression
-        Student-t degrees of freedom. The legacy ``alpha_beta_cov`` maps one
-        way from ``cov_alpha_beta`` and stores covariance between the estimated
-        intercept and slope.
+        TBR summary containing ``sigma``, ``t_dist_df`` (Student-t regression
+        degrees of freedom :math:`\nu`), ``var_alpha``, ``var_beta``, and
+        ``alpha_beta_cov`` (covariance of the intercept and slope estimates).
     intervals : List[Tuple[int, int]]
         Non-empty list of ``(start_position, end_position)`` pairs denoting
         inclusive one-based positions among ordered test observations. Each
@@ -449,13 +444,10 @@ def create_subinterval_summary(
         TBR output containing ``period``, ``y``, ``x``, and ``pred``.
         Test rows are interpreted in their existing order.
     tbr_summary : pd.DataFrame
-        Non-empty summary containing ``sigma``, legacy degrees-of-freedom
-        column ``t_dist_df``, ``var_alpha``, ``var_beta``, and
-        ``alpha_beta_cov``. The legacy ``t_dist_df`` maps one way from
-        ``degrees_freedom`` and stores residual/pretest-regression Student-t
-        degrees of freedom. The legacy ``alpha_beta_cov`` maps one way from
-        ``cov_alpha_beta`` and stores covariance between the estimated
-        intercept and slope.
+        Non-empty summary containing ``sigma``, ``t_dist_df`` (Student-t
+        regression degrees of freedom :math:`\nu`), ``var_alpha``,
+        ``var_beta``, and ``alpha_beta_cov`` (covariance of the intercept and
+        slope estimates).
     intervals : List[Tuple[int, int]]
         Non-empty list of inclusive one-based
         ``(start_position, end_position)`` pairs among ordered test

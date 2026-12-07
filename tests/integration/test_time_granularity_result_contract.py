@@ -136,7 +136,10 @@ def test_subinterval_result_rejects_v016_pickle() -> None:
     """Reject cross-version state that cannot supply the corrected standard error."""
     with pytest.raises(
         ValueError,
-        match=r"pre-0\.2 pickle.*recreate or refit",
+        match=(
+            r"^Cannot restore unversioned TBRSubintervalResult pickle state; "
+            r"recreate or refit the result with the installed TBR version\.$"
+        ),
     ):
         pickle.loads(V016_SUBINTERVAL_PICKLE)
 

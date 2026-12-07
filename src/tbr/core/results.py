@@ -109,8 +109,9 @@ def _validate_pickle_state_version(
         )
     if _PICKLE_VERSION_KEY not in state:
         raise ValueError(
-            f"Cannot restore {object_name} from a pre-0.2 pickle; "
-            f"recreate or refit the {recreate_target} with tbr 0.2.0."
+            f"Cannot restore unversioned {object_name} pickle state; "
+            f"recreate or refit the {recreate_target} with the installed TBR "
+            "version."
         )
 
     version = state[_PICKLE_VERSION_KEY]
@@ -740,7 +741,7 @@ class TBRSubintervalResult:
         return state
 
     def __setstate__(self, state: Any) -> None:
-        """Restore canonical state while rejecting unsupported legacy pickles."""
+        """Restore versioned pickle state and reject incompatible formats."""
         canonical_state = _validate_pickle_state_version(
             state, "TBRSubintervalResult", "result"
         )
@@ -924,9 +925,9 @@ class TBRResults:
     conf_int_upper : float
         Upper bound of the credible interval for the final estimate.
     pvalue : float
-        Legacy property name containing the posterior probability that the
-        cumulative effect exceeds the configured threshold; not a frequentist
-        p-value.
+        Posterior probability :math:`P(\Delta(T)>\theta\mid\mathrm{data})` that
+        the cumulative effect exceeds the threshold :math:`\theta`. Despite its
+        name, this is not a frequentist p-value.
     n_pretest : int
         Number of pretest observations.
     n_test : int
@@ -1064,7 +1065,7 @@ class TBRResults:
         return state
 
     def __setstate__(self, state: Any) -> None:
-        """Restore same-version state and reject unsupported legacy pickles."""
+        """Restore versioned pickle state and reject incompatible formats."""
         canonical_state = _validate_pickle_state_version(state, "TBRResults", "result")
         if set(canonical_state) != _TBR_RESULTS_STATE_FIELDS:
             raise ValueError(
@@ -1464,10 +1465,9 @@ class TBRResults:
     @property
     def pvalue(self) -> float:
         r"""
-        Posterior probability of effect exceeding the configured threshold.
+        Posterior probability that the cumulative effect exceeds the threshold.
 
-        ``pvalue`` is a legacy property name; the value is not a frequentist
-        p-value.
+        Despite its name, this is not a frequentist p-value.
 
         Returns
         -------
@@ -1612,8 +1612,9 @@ class TBRResults:
         ``level`` : float64
             Credibility level.
         ``thres`` : float64
-            Legacy column name for ``threshold``; stores the effect threshold
-            theta used by the posterior exceedance probability.
+            Effect threshold :math:`\theta` in
+            :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; corresponds to
+            ``threshold`` in structured result mappings.
         ``prob`` : float64
             Posterior threshold-exceedance probability. Here :math:`T` is the
             one-based count of the ordered test-row/time-point sequence, and
@@ -1624,9 +1625,9 @@ class TBRResults:
         ``beta`` : float64
             Regression slope.
         ``alpha_beta_cov`` : float64
-            Legacy column name mapped one way from ``cov_alpha_beta``; stores
-            the covariance between the estimated regression intercept and
-            slope.
+            Covariance of the intercept and slope estimates,
+            :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; corresponds
+            to ``cov_alpha_beta`` in structured model-parameter mappings.
         ``var_alpha`` : float64
             Intercept-estimate variance.
         ``var_beta`` : float64
@@ -1634,8 +1635,10 @@ class TBRResults:
         ``sigma`` : float64
             Residual standard deviation.
         ``t_dist_df`` : float64
-            Legacy column name mapped one way from ``degrees_freedom``; stores
-            the residual/pretest-regression Student-t degrees of freedom.
+            Residual degrees of freedom :math:`\nu = n - 2` of the pretest
+            regression on :math:`n` pretest observations, used by the
+            Student-t posterior; corresponds to ``degrees_freedom`` in
+            structured model-parameter mappings.
 
         This incremental DataFrame is distinct from the structured object
         returned by :meth:`tbr.TBRAnalysis.summarize`.
@@ -1671,7 +1674,7 @@ class TBRResults:
         return self._summary_df.copy()
 
     def tbr_dataframe(self) -> pd.DataFrame:
-        """
+        r"""
         Get the comprehensive TBR analysis dataframe.
 
         Returns the complete TBR dataframe combining the baseline, pretest,
@@ -1706,8 +1709,10 @@ class TBRResults:
         ``cumdif`` : float64
             Cumulative test effect; missing outside test.
         ``cumsd`` : float64
-            Cumulative-effect standard error (Student-t scale) under a legacy
-            column name; ``0.0`` in pretest and missing in baseline.
+            Standard error :math:`\sqrt{\mathbb{V}[\Delta(T)]}` of the
+            cumulative effect :math:`\Delta(T)` through test row :math:`T`,
+            which is also the Student-t scale parameter; ``0.0`` in pretest
+            and missing in baseline.
         ``estsd`` : float64
             Fitted-value standard error; available in pretest and missing in
             baseline and test.

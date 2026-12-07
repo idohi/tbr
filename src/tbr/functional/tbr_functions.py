@@ -515,9 +515,10 @@ def compute_interval_estimate_and_ci(
         TBR output containing ``period``, ``y``, ``x``, and ``pred``.
         Test rows must already be in the intended observation order.
     tbr_summary : pd.DataFrame
-        Non-empty summary containing ``sigma``, legacy degrees-of-freedom
-        column ``t_dist_df``, ``var_alpha``, ``var_beta``, and
-        ``alpha_beta_cov``; values are read from its last row.
+        Non-empty summary containing ``sigma``, ``t_dist_df`` (Student-t
+        regression degrees of freedom :math:`\nu`), ``var_alpha``,
+        ``var_beta``, and ``alpha_beta_cov`` (covariance of the intercept and
+        slope estimates); values are read from its last row.
     start_position : int
         Requested one-based start :math:`a`; not validated by this helper.
     end_position : int
@@ -649,7 +650,9 @@ def create_tbr_summary(
         ``level`` : ``float64``
             Credibility level.
         ``thres`` : ``float64``
-            Legacy column name for input ``threshold``.
+            Effect threshold :math:`\theta` in
+            :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; equals input
+            ``threshold``.
         ``prob`` : ``float64``
             Posterior threshold-exceedance probability.
         ``alpha`` : ``float64``
@@ -657,7 +660,9 @@ def create_tbr_summary(
         ``beta`` : ``float64``
             Regression slope :math:`\beta_1`.
         ``alpha_beta_cov`` : ``float64``
-            Legacy column name for input ``cov_alpha_beta``.
+            Covariance of the intercept and slope estimates,
+            :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; equals
+            input ``cov_alpha_beta``.
         ``var_alpha`` : ``float64``
             Intercept-estimate variance.
         ``var_beta`` : ``float64``
@@ -665,7 +670,8 @@ def create_tbr_summary(
         ``sigma`` : ``float64``
             Residual standard deviation.
         ``t_dist_df`` : ``float64``
-            Summary representation of input ``degrees_freedom``.
+            Student-t regression degrees of freedom :math:`\nu`; equals input
+            ``degrees_freedom``.
 
     Raises
     ------
@@ -771,7 +777,9 @@ def create_incremental_tbr_summaries(
         ``level`` : ``float64``
             Credibility level.
         ``thres`` : ``float64``
-            Legacy column name for input ``threshold``.
+            Effect threshold :math:`\theta` in
+            :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; equals input
+            ``threshold``.
         ``prob`` : ``float64``
             Posterior threshold-exceedance probability.
         ``alpha`` : ``float64``
@@ -779,7 +787,9 @@ def create_incremental_tbr_summaries(
         ``beta`` : ``float64``
             Regression slope :math:`\beta_1`.
         ``alpha_beta_cov`` : ``float64``
-            Legacy column name for input ``cov_alpha_beta``.
+            Covariance of the intercept and slope estimates,
+            :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; equals
+            input ``cov_alpha_beta``.
         ``var_alpha`` : ``float64``
             Intercept-estimate variance.
         ``var_beta`` : ``float64``
@@ -787,7 +797,8 @@ def create_incremental_tbr_summaries(
         ``sigma`` : ``float64``
             Residual standard deviation.
         ``t_dist_df`` : ``float64``
-            Summary representation of input ``degrees_freedom``.
+            Student-t regression degrees of freedom :math:`\nu`; equals input
+            ``degrees_freedom``.
 
     Raises
     ------
@@ -925,8 +936,9 @@ def perform_tbr_analysis(
     ``conf_int_upper`` : float
         Upper credible bound.
     ``pvalue`` : float
-        Legacy property storing the posterior threshold-exceedance probability,
-        not a frequentist p-value.
+        Posterior probability :math:`P(\Delta(T)>\theta\mid\mathrm{data})` that
+        the cumulative effect exceeds the threshold :math:`\theta`. Despite its
+        name, this is not a frequentist p-value.
     ``predictions`` : pd.Series
         Time-indexed counterfactual predictions.
     ``effects`` : pd.Series
