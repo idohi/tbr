@@ -248,7 +248,7 @@ class TBRAnalysis:
         return state
 
     def __setstate__(self, state: Any) -> None:
-        """Restore same-version state and reject unsupported legacy pickles."""
+        """Restore versioned pickle state and reject incompatible formats."""
         canonical_state = _validate_pickle_state_version(state, "TBRAnalysis", "model")
         if set(canonical_state) != _TBR_ANALYSIS_STATE_FIELDS:
             raise ValueError(
@@ -1156,8 +1156,9 @@ class TBRAnalysis:
         ``level`` : float64
             Credibility level.
         ``thres`` : float64
-            Legacy column name for ``threshold``; stores the effect threshold
-            theta used by the posterior exceedance probability.
+            Effect threshold :math:`\theta` in
+            :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; corresponds to
+            ``threshold`` in structured result mappings.
         ``prob`` : float64
             Posterior threshold-exceedance probability. Here :math:`T` is the
             one-based count of the ordered test-row/time-point sequence, and
@@ -1168,9 +1169,9 @@ class TBRAnalysis:
         ``beta`` : float64
             Regression slope.
         ``alpha_beta_cov`` : float64
-            Legacy column name mapped one way from ``cov_alpha_beta``; stores
-            the covariance between the estimated regression intercept and
-            slope.
+            Covariance of the intercept and slope estimates,
+            :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; corresponds
+            to ``cov_alpha_beta`` in structured model-parameter mappings.
         ``var_alpha`` : float64
             Intercept-estimate variance.
         ``var_beta`` : float64
@@ -1178,8 +1179,10 @@ class TBRAnalysis:
         ``sigma`` : float64
             Residual standard deviation.
         ``t_dist_df`` : float64
-            Legacy column name mapped one way from ``degrees_freedom``; stores
-            the residual/pretest-regression Student-t degrees of freedom.
+            Residual degrees of freedom :math:`\nu = n - 2` of the pretest
+            regression on :math:`n` pretest observations, used by the
+            Student-t posterior; corresponds to ``degrees_freedom`` in
+            structured model-parameter mappings.
 
         Raises
         ------
@@ -1523,7 +1526,7 @@ class TBRAnalysis:
 
     @property
     def results_(self) -> pd.DataFrame:
-        """
+        r"""
         TBR DataFrame with predictions, effects, and uncertainties.
 
         This property returns the stored DataFrame itself, not a copy.
@@ -1559,8 +1562,10 @@ class TBRAnalysis:
         ``cumdif`` : float64
             Cumulative test effect; missing outside test.
         ``cumsd`` : float64
-            Cumulative-effect standard error (Student-t scale) under a legacy
-            column name; ``0.0`` in pretest and missing in baseline.
+            Standard error :math:`\sqrt{\mathbb{V}[\Delta(T)]}` of the
+            cumulative effect :math:`\Delta(T)` through test row :math:`T`,
+            which is also the Student-t scale parameter; ``0.0`` in pretest
+            and missing in baseline.
         ``estsd`` : float64
             Fitted-value standard error; present only in pretest and ``NaN`` in
             test and baseline.
@@ -1634,8 +1639,9 @@ class TBRAnalysis:
         ``level`` : float64
             Credibility level.
         ``thres`` : float64
-            Legacy column name for ``threshold``; stores the effect threshold
-            theta used by the posterior exceedance probability.
+            Effect threshold :math:`\theta` in
+            :math:`P(\Delta(T)>\theta\mid\mathrm{data})`; corresponds to
+            ``threshold`` in structured result mappings.
         ``prob`` : float64
             Posterior threshold-exceedance probability. Here :math:`T` is the
             one-based count of the ordered test-row/time-point sequence, and
@@ -1646,9 +1652,9 @@ class TBRAnalysis:
         ``beta`` : float64
             Regression slope.
         ``alpha_beta_cov`` : float64
-            Legacy column name mapped one way from ``cov_alpha_beta``; stores
-            the covariance between the estimated regression intercept and
-            slope.
+            Covariance of the intercept and slope estimates,
+            :math:`\operatorname{Cov}(\hat{\beta}_0,\hat{\beta}_1)`; corresponds
+            to ``cov_alpha_beta`` in structured model-parameter mappings.
         ``var_alpha`` : float64
             Intercept-estimate variance.
         ``var_beta`` : float64
@@ -1656,8 +1662,10 @@ class TBRAnalysis:
         ``sigma`` : float64
             Residual standard deviation.
         ``t_dist_df`` : float64
-            Legacy column name mapped one way from ``degrees_freedom``; stores
-            the residual/pretest-regression Student-t degrees of freedom.
+            Residual degrees of freedom :math:`\nu = n - 2` of the pretest
+            regression on :math:`n` pretest observations, used by the
+            Student-t posterior; corresponds to ``degrees_freedom`` in
+            structured model-parameter mappings.
 
         Raises
         ------

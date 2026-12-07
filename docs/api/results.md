@@ -88,7 +88,7 @@ DataFrame, and a cumulative summary DataFrame.
 | `estimate` | `float` | Final cumulative-effect estimate $\hat{\Delta}(T)$ |
 | `conf_int_lower` | `float` | Final lower credible bound |
 | `conf_int_upper` | `float` | Final upper credible bound |
-| `pvalue` | `float` | Legacy name for posterior threshold-exceedance probability |
+| `pvalue` | `float` | Posterior probability $P(\Delta(T) > \theta \mid \text{data})$; not a frequentist p-value |
 | `n_pretest` | `int` | Number of pretest observations |
 | `n_test` | `int` | Number of test observations |
 | `alpha` | `float` | Regression intercept $\beta_0$ |
@@ -128,15 +128,15 @@ other column is `float64`, including `t_dist_df`.
 | `upper` | `float64` | Upper credible bound |
 | `se` | `float64` | Standard error |
 | `level` | `float64` | Credibility level |
-| `thres` | `float64` | Legacy column name for effect `threshold` $\theta$ |
+| `thres` | `float64` | Effect threshold $\theta$; corresponds to `threshold` |
 | `prob` | `float64` | Posterior probability that the effect exceeds `thres` |
 | `alpha` | `float64` | Regression intercept $\beta_0$ |
 | `beta` | `float64` | Regression slope $\beta_1$ |
-| `alpha_beta_cov` | `float64` | Legacy column name for `cov_alpha_beta` |
+| `alpha_beta_cov` | `float64` | Covariance $\text{Cov}(\hat{\beta}_0, \hat{\beta}_1)$ of the intercept and slope estimates; corresponds to `cov_alpha_beta` |
 | `var_alpha` | `float64` | Variance of the intercept estimate |
 | `var_beta` | `float64` | Variance of the slope estimate |
 | `sigma` | `float64` | Residual standard deviation |
-| `t_dist_df` | `float64` | Legacy column name for `degrees_freedom` |
+| `t_dist_df` | `float64` | Residual degrees of freedom $\nu = n - 2$; corresponds to `degrees_freedom` |
 
 The explicit aliases at this boundary are:
 `threshold` → `thres`, `cov_alpha_beta` → `alpha_beta_cov`, and
@@ -158,7 +158,7 @@ TBR columns. Availability differs by period (`-1` baseline, `0` pretest,
 | `predsd` | floating-point | Test prediction SD; `0.0` in pretest and `NaN` in baseline |
 | `dif` | floating-point | Pretest residual or pointwise test effect; `NaN` in baseline |
 | `cumdif` | floating-point | Cumulative test effect; `NaN` outside test |
-| `cumsd` | floating-point | Cumulative-effect standard error (Student-t scale) under a legacy column name; `0.0` in pretest and `NaN` in baseline |
+| `cumsd` | floating-point | Cumulative-effect standard error $\sqrt{\mathbb{V}[\Delta(T)]}$, also the Student-t scale parameter; `0.0` in pretest and `NaN` in baseline |
 | `estsd` | floating-point | Fitted-value SE in pretest; `NaN` in baseline and test |
 
 ```python

@@ -92,13 +92,16 @@ class TestTBRResultsPickleCompatibility:
             pickle.dumps(subclassed)
 
     def test_rejects_unversioned_pickle_state(self, tbr_results):
-        """Reject pre-0.2 result state before restoring legacy schemas."""
+        """Reject unversioned result state without inferring its package release."""
         unversioned_state = dict(tbr_results.__dict__)
         restored = type(tbr_results).__new__(type(tbr_results))
 
         with pytest.raises(
             ValueError,
-            match=r"pre-0\.2 pickle.*recreate or refit",
+            match=(
+                r"^Cannot restore unversioned TBRResults pickle state; recreate "
+                r"or refit the result with the installed TBR version\.$"
+            ),
         ):
             restored.__setstate__(unversioned_state)
 
@@ -118,7 +121,7 @@ class TestTBRResultsPickleCompatibility:
             restored.__setstate__(state)
 
     def test_rejects_unsupported_pickle_format_version(self, tbr_results):
-        """Distinguish unsupported future formats from pre-0.2 state."""
+        """Distinguish unsupported format versions from unversioned state."""
         state = tbr_results.__getstate__()
         state["_tbr_pickle_version"] = 2
         restored = type(tbr_results).__new__(type(tbr_results))

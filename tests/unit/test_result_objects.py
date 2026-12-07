@@ -417,8 +417,10 @@ class TestTBRSubintervalResult:
         ):
             pickle.dumps(subclassed)
 
-    def test_subinterval_result_rejects_pre_0_2_pickle_state(self, subinterval_result):
-        """Reject legacy state that cannot provide the corrected standard error."""
+    def test_subinterval_result_rejects_unversioned_pickle_state(
+        self, subinterval_result
+    ):
+        """Reject unversioned state that cannot provide the corrected standard error."""
         state = subinterval_result.to_dict()
         state["se"] = state.pop("precision")
         state["start_day"] = state.pop("start_position")
@@ -428,7 +430,10 @@ class TestTBRSubintervalResult:
         restored = TBRSubintervalResult.__new__(TBRSubintervalResult)
         with pytest.raises(
             ValueError,
-            match=r"pre-0\.2 pickle.*recreate or refit",
+            match=(
+                r"^Cannot restore unversioned TBRSubintervalResult pickle state; "
+                r"recreate or refit the result with the installed TBR version\.$"
+            ),
         ):
             restored.__setstate__(state)
 
@@ -450,7 +455,7 @@ class TestTBRSubintervalResult:
     def test_subinterval_result_rejects_unsupported_pickle_format_version(
         self, subinterval_result
     ):
-        """Distinguish unsupported future formats from pre-0.2 state."""
+        """Distinguish unsupported format versions from unversioned state."""
         state = subinterval_result.__getstate__()
         state["_tbr_pickle_version"] = 2
         restored = TBRSubintervalResult.__new__(TBRSubintervalResult)

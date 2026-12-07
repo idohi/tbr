@@ -54,7 +54,7 @@ copyright = f"{datetime.now().year}, {author}"
 try:
     release = package_version("tbr")
 except PackageNotFoundError:
-    release = "0.1.6.dev0"
+    release = "unreleased"
 
 version = ".".join(release.split(".")[:2])
 

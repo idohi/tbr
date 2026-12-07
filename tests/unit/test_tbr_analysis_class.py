@@ -103,14 +103,17 @@ class TestTBRAnalysisInitialization:
             pickle.dumps(model)
 
     def test_rejects_unversioned_pickle_state(self):
-        """Reject pre-0.2 model state even when the model was not fitted."""
+        """Reject unversioned model state even when the model was not fitted."""
         model = TBRAnalysis()
         unversioned_state = dict(model.__dict__)
         restored = TBRAnalysis.__new__(TBRAnalysis)
 
         with pytest.raises(
             ValueError,
-            match=r"pre-0\.2 pickle.*recreate or refit",
+            match=(
+                r"^Cannot restore unversioned TBRAnalysis pickle state; recreate "
+                r"or refit the model with the installed TBR version\.$"
+            ),
         ):
             restored.__setstate__(unversioned_state)
 
@@ -128,7 +131,7 @@ class TestTBRAnalysisInitialization:
             restored.__setstate__(state)
 
     def test_rejects_unsupported_pickle_format_version(self):
-        """Distinguish unsupported future formats from pre-0.2 state."""
+        """Distinguish unsupported format versions from unversioned state."""
         state = TBRAnalysis().__getstate__()
         state["_tbr_pickle_version"] = 2
         restored = TBRAnalysis.__new__(TBRAnalysis)

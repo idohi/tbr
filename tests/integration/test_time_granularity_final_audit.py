@@ -14,7 +14,7 @@ from tbr.utils.preprocessing import split_time_series_by_periods
 pytestmark = pytest.mark.integration
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-LEGACY_IDENTIFIER_PATTERN = re.compile(
+RETIRED_DAY_SPECIFIC_IDENTIFIER_PATTERN = re.compile(
     r"\b(start_day|end_day|n_days|test_day|n_test_days|avg_daily_effect)\b"
     r"|(?<=[\"'`])days(?=[\"'`])"
 )
@@ -31,7 +31,7 @@ EXPLICIT_DAILY_CADENCE_FILES = (
     "tests/mathematical/test_subinterval_variance_validation.py",
 )
 
-APPROVED_MIGRATION_LEGACY_LINE_MARKERS = (
+APPROVED_MIGRATION_RETIRED_IDENTIFIER_LINE_MARKERS = (
     "start_day, end_day, ci_level",
     "(start_day, end_day, ci_level=None)",
     "`start_day`, `end_day`, `n_days`",
@@ -64,7 +64,7 @@ APPROVED_MIGRATION_GENERIC_LINE_MARKERS = (
     'accessing `test_day`, `"day"`',
 )
 
-APPROVED_DAILY_LEGACY_LINE_MARKERS = {
+APPROVED_DAILY_RETIRED_IDENTIFIER_LINE_MARKERS = {
     "examples/plot_basic_analysis.py": (
         "n_test_days = 45",
         "n_days = n_pretest_days + n_test_days",
@@ -222,16 +222,19 @@ def _iter_public_files():
     yield REPOSITORY_ROOT / "CHANGELOG.md"
 
 
-def _legacy_identifier_is_approved(path: Path, line: str, text: str) -> bool:
-    """Return whether a legacy identifier occurs in an approved context."""
+def _retired_identifier_is_approved(path: Path, line: str, text: str) -> bool:
+    """Return whether a retired day-specific identifier is in an approved context."""
     relative_path = path.relative_to(REPOSITORY_ROOT).as_posix()
 
     if relative_path == "docs/migration_0_2.md":
-        return any(marker in line for marker in APPROVED_MIGRATION_LEGACY_LINE_MARKERS)
-    if relative_path in APPROVED_DAILY_LEGACY_LINE_MARKERS:
-        return line.strip() in APPROVED_DAILY_LEGACY_LINE_MARKERS[relative_path] and (
-            'freq="D"' in text or "freq='D'" in text
+        return any(
+            marker in line
+            for marker in APPROVED_MIGRATION_RETIRED_IDENTIFIER_LINE_MARKERS
         )
+    if relative_path in APPROVED_DAILY_RETIRED_IDENTIFIER_LINE_MARKERS:
+        return line.strip() in APPROVED_DAILY_RETIRED_IDENTIFIER_LINE_MARKERS[
+            relative_path
+        ] and ('freq="D"' in text or "freq='D'" in text)
     if relative_path == "CHANGELOG.md":
         return any(
             marker in line
@@ -289,15 +292,15 @@ def _generic_runtime_phrase_is_approved(path: Path, line: str, text: str) -> boo
     return False
 
 
-def test_legacy_identifiers_are_confined_to_approved_public_contexts() -> None:
-    """Reject legacy public names outside explicit migration contexts."""
+def test_retired_day_specific_identifiers_are_confined_to_approved_contexts() -> None:
+    """Reject retired day-specific names outside explicit migration contexts."""
     offenders = []
     for path in _iter_public_files():
         text = path.read_text(encoding="utf-8")
         for line_number, line in enumerate(text.splitlines(), start=1):
-            if not LEGACY_IDENTIFIER_PATTERN.search(line):
+            if not RETIRED_DAY_SPECIFIC_IDENTIFIER_PATTERN.search(line):
                 continue
-            if not _legacy_identifier_is_approved(path, line, text):
+            if not _retired_identifier_is_approved(path, line, text):
                 relative_path = path.relative_to(REPOSITORY_ROOT)
                 offenders.append(f"{relative_path}:{line_number}: {line.strip()}")
 
