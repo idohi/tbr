@@ -8,12 +8,9 @@ include LICENSE
 # Include package metadata
 include src/tbr/py.typed
 
-# Include user-facing documentation
-recursive-include docs *.md *.rst *.py *.bib *.css *.png *.svg
-recursive-exclude docs/_build *
-
-# Include usage examples
-recursive-include examples *.py *.rst *.md
+# Documentation sources and examples are included because they are tracked
+# by git (via setuptools_scm). Pattern-based includes would also package
+# untracked local files such as generated Sphinx output.
 
 # Exclude all development and build artifacts
 exclude .gitignore

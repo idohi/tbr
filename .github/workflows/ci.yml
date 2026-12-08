@@ -201,6 +201,13 @@ jobs:
       run: |
         twine check dist/*
 
+    - name: Check source distribution contents
+      env:
+        TBR_VALIDATE_SDIST: '1'
+      run: |
+        pip install pytest dist/*.whl
+        pytest tests/integration/test_sdist_contents.py -v
+
     - name: Test package installation in clean environment
       run: |
         # Create completely clean virtual environment
