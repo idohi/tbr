@@ -21,7 +21,7 @@ cd tbr
 
 2. Create a Python 3.12 virtual environment and install dependencies. The
    contributor quality toolchain uses Python 3.12; the package runtime supports
-   Python 3.8 through 3.12.
+   Python 3.11 and 3.12.
 ```bash
 python3.12 -m venv .venv  # On Windows: py -3.12 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
