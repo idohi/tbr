@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   API.
 
 ### Changed
+- **Breaking:** Python 3.11 or newer is now required. Python 3.8, 3.9 and
+  3.10 are no longer supported because they have reached end of life. Earlier
+  releases remain available for those versions; pip selects a compatible
+  release automatically.
 - **Breaking:** Subinterval APIs now use unit-neutral `start_position` and
   `end_position` keywords. `TBRSubintervalResult` exposes `start_position`,
   `end_position`, and `n_observations`; subinterval summaries expose
@@ -130,7 +134,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `"Days A-B"`. Subinterval errors and representations now describe
   observation counts and positions. Consumers should use the numeric boundary
   columns rather than parse the human-readable `interval` label.
-- Static type checking now uses a reproducibly pinned Python 3.8-targeted mypy
+- Static type checking now uses a reproducibly pinned Python 3.11-targeted mypy
   environment and runs in a dedicated CI job.
 - **Breaking:** `tbr.core.calculate_posterior_variance` now takes
   `(x_values, sigma, var_alpha, var_beta, cov_alpha_beta)` instead of
