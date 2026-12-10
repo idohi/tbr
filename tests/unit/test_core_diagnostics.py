@@ -400,15 +400,19 @@ class TestDiagnosticSummary:
         data = pd.DataFrame({"control": [1.0, 2.0, 3.0], "test": [2.0, 4.0, 6.1]})
         model_params = fit_regression_model(data, "control", "test")
 
-        with patch(
-            "tbr.core.diagnostics.check_normality",
-            return_value={"is_normal": False, "p_value": 0.05},
-        ), patch(
-            "tbr.core.diagnostics.check_homoscedasticity",
-            return_value={"is_homoscedastic": False, "p_value": 0.05},
-        ), patch(
-            "tbr.core.diagnostics.check_independence",
-            return_value={"is_independent": True},
+        with (
+            patch(
+                "tbr.core.diagnostics.check_normality",
+                return_value={"is_normal": False, "p_value": 0.05},
+            ),
+            patch(
+                "tbr.core.diagnostics.check_homoscedasticity",
+                return_value={"is_homoscedastic": False, "p_value": 0.05},
+            ),
+            patch(
+                "tbr.core.diagnostics.check_independence",
+                return_value={"is_independent": True},
+            ),
         ):
             summary = create_diagnostic_summary(data, model_params, "control", "test")
 
@@ -455,19 +459,25 @@ class TestDiagnosticSummary:
         data = pd.DataFrame({"control": [1.0, 2.0, 3.0], "test": [2.0, 4.0, 6.1]})
         model_params = fit_regression_model(data, "control", "test")
 
-        with patch(
-            "tbr.core.diagnostics.check_normality",
-            return_value={"p_value": 0.5},
-        ), patch(
-            "tbr.core.diagnostics.check_homoscedasticity",
-            return_value={"p_value": 0.5},
+        with (
+            patch(
+                "tbr.core.diagnostics.check_normality",
+                return_value={"p_value": 0.5},
+            ),
+            patch(
+                "tbr.core.diagnostics.check_homoscedasticity",
+                return_value={"p_value": 0.5},
+            ),
         ):
-            with patch(
-                "tbr.core.diagnostics.check_independence",
-                return_value={"is_independent": True},
-            ), patch(
-                "tbr.core.diagnostics.calculate_goodness_of_fit",
-                return_value={"f_p_value": 0.01, "r_squared": 0.9},
+            with (
+                patch(
+                    "tbr.core.diagnostics.check_independence",
+                    return_value={"is_independent": True},
+                ),
+                patch(
+                    "tbr.core.diagnostics.calculate_goodness_of_fit",
+                    return_value={"f_p_value": 0.01, "r_squared": 0.9},
+                ),
             ):
                 validation = validate_model_assumptions(
                     data, model_params, "control", "test"

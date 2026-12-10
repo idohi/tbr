@@ -1,7 +1,5 @@
 """Input validation utilities for TBR analysis."""
 
-from typing import Dict, List, Union
-
 import numpy as np
 import pandas as pd
 
@@ -60,7 +58,7 @@ def validate_sample_size(
 
 
 def validate_required_columns(
-    df: pd.DataFrame, required_cols: List[str], df_name: str
+    df: pd.DataFrame, required_cols: list[str], df_name: str
 ) -> None:
     """
     Validate that DataFrame contains all required columns.
@@ -69,7 +67,7 @@ def validate_required_columns(
     ----------
     df : pd.DataFrame
         DataFrame to validate
-    required_cols : List[str]
+    required_cols : list[str]
         List of required column names
     df_name : str
         Name of the DataFrame for error messages
@@ -94,7 +92,7 @@ def validate_required_columns(
         raise ValueError(f"Missing required columns in {df_name}: {missing_cols}")
 
 
-def validate_no_nulls(df: pd.DataFrame, cols: List[str], df_name: str) -> None:
+def validate_no_nulls(df: pd.DataFrame, cols: list[str], df_name: str) -> None:
     """
     Validate that specified columns contain no null values.
 
@@ -102,7 +100,7 @@ def validate_no_nulls(df: pd.DataFrame, cols: List[str], df_name: str) -> None:
     ----------
     df : pd.DataFrame
         DataFrame to validate
-    cols : List[str]
+    cols : list[str]
         List of column names to check for nulls
     df_name : str
         Name of the DataFrame for error messages
@@ -258,9 +256,9 @@ def validate_time_column_type(
 
 
 def validate_time_boundaries_type(
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     time_column_dtype: np.dtype,
 ) -> None:
     """
@@ -272,11 +270,11 @@ def validate_time_boundaries_type(
 
     Parameters
     ----------
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Start time of pretest period
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Start time of test period
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         End time of test period
     time_column_dtype : np.dtype
         The dtype of the time column from the DataFrame
@@ -355,9 +353,9 @@ def validate_time_boundaries_type(
 
 
 def validate_time_periods(
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     test_end_inclusive: bool = False,
 ) -> None:
     """
@@ -365,11 +363,11 @@ def validate_time_periods(
 
     Parameters
     ----------
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Start time of pretest period
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Start time of test period
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         End time of test period
     test_end_inclusive : bool, default False
         Whether to include the test_end boundary in the test period
@@ -703,7 +701,7 @@ def validate_dataframe_not_empty(df: pd.DataFrame, df_name: str) -> None:
         raise ValueError(f"{df_name} cannot be empty")
 
 
-def validate_column_types(df: pd.DataFrame, column_types: Dict[str, str]) -> None:
+def validate_column_types(df: pd.DataFrame, column_types: dict[str, str]) -> None:
     """
     Validate that DataFrame columns have expected data types.
 
@@ -711,7 +709,7 @@ def validate_column_types(df: pd.DataFrame, column_types: Dict[str, str]) -> Non
     ----------
     df : pd.DataFrame
         DataFrame to validate
-    column_types : Dict[str, str]
+    column_types : dict[str, str]
         Dictionary mapping column names to expected dtype names
 
     Raises

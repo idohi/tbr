@@ -5,7 +5,7 @@ This module provides common test fixtures, utilities, and configuration
 for all test modules in the TBR package test suite.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -44,7 +44,7 @@ def sample_time_series_data() -> pd.DataFrame:
 
 
 @pytest.fixture  # type: ignore[misc]
-def sample_analysis_parameters() -> Dict[str, Any]:
+def sample_analysis_parameters() -> dict[str, Any]:
     """
     Generate standard parameters for TBR analysis testing.
 
@@ -85,7 +85,7 @@ def minimal_valid_data() -> pd.DataFrame:
 
 
 @pytest.fixture  # type: ignore[misc]
-def invalid_data_scenarios() -> Dict[str, pd.DataFrame]:
+def invalid_data_scenarios() -> dict[str, pd.DataFrame]:
     """
     Various invalid data scenarios for error testing.
 
@@ -118,7 +118,7 @@ def invalid_data_scenarios() -> Dict[str, pd.DataFrame]:
 
 
 @pytest.fixture  # type: ignore[misc]
-def expected_output_structure() -> Dict[str, list]:
+def expected_output_structure() -> dict[str, list]:
     """
     Provide expected structure for TBR analysis output validation.
 

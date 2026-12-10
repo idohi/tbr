@@ -296,7 +296,7 @@ class TestIncrementalPosteriorMathematical:
 
         # Calculate using basic inference for comparison
         expected_probs = []
-        for est, se in zip(estimates, standard_errors):
+        for est, se in zip(estimates, standard_errors, strict=True):
             prob = basic_posterior_prob(est, se, df, threshold)
             expected_probs.append(prob)
 
@@ -524,7 +524,7 @@ class TestPosteriorModuleIntegrationMathematical:
 
         # Individual sensitivity analyses
         individual_probs = []
-        for est, se in zip(estimates, standard_errors):
+        for est, se in zip(estimates, standard_errors, strict=True):
             sensitivity = perform_threshold_sensitivity_analysis(
                 est, se, df, np.array([0.0])
             )

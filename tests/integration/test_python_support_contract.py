@@ -6,6 +6,7 @@ together with every declaration checked below.
 """
 
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -39,9 +40,6 @@ def _read(relative_path: str) -> str:
 
 def _pyproject() -> dict[str, Any]:
     """Return the parsed ``pyproject.toml``."""
-    # Imported here so import ordering is the same under every Ruff target.
-    import tomllib
-
     return tomllib.loads(_read("pyproject.toml"))
 
 
@@ -74,6 +72,27 @@ def test_classifiers_list_exactly_the_supported_versions() -> None:
 def test_mypy_checks_against_the_minimum_version() -> None:
     """Type check against the oldest supported Python version."""
     assert _pyproject()["tool"]["mypy"]["python_version"] == MINIMUM_VERSION
+
+
+def _target_version(version: str) -> str:
+    """Return the Black and Ruff spelling of a ``"X.Y"`` version (``"pyXY"``)."""
+    return "py" + version.replace(".", "")
+
+
+def test_black_targets_exactly_the_supported_versions() -> None:
+    """Format for exactly the supported versions, so syntax may use them all."""
+    black = _pyproject()["tool"]["black"]
+
+    assert black["target-version"] == [
+        _target_version(version) for version in SUPPORTED_VERSIONS
+    ]
+
+
+def test_ruff_targets_the_minimum_version() -> None:
+    """Lint against the oldest supported version, which sets the syntax floor."""
+    ruff = _pyproject()["tool"]["ruff"]
+
+    assert ruff["target-version"] == _target_version(MINIMUM_VERSION)
 
 
 def test_dependency_markers_do_not_name_unsupported_versions() -> None:

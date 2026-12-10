@@ -47,7 +47,7 @@ Examples
 ...     print(action)
 """
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -100,7 +100,7 @@ class TBRPerformanceAnalyzer:
         self.profiler = PerformanceProfiler()
         self.efficiency_metrics = EfficiencyMetrics()
         self.monitor = PerformanceMonitor()
-        self.baseline_metrics: Dict[str, Any] = {}
+        self.baseline_metrics: dict[str, Any] = {}
 
     def analyze_tbr_performance(
         self,
@@ -108,14 +108,14 @@ class TBRPerformanceAnalyzer:
         time_col: str,
         control_col: str,
         test_col: str,
-        pretest_start: Union[pd.Timestamp, int, float],
-        test_start: Union[pd.Timestamp, int, float],
-        test_end: Union[pd.Timestamp, int, float],
+        pretest_start: pd.Timestamp | int | float,
+        test_start: pd.Timestamp | int | float,
+        test_end: pd.Timestamp | int | float,
         level: float = 0.80,
         threshold: float = 0.0,
         test_end_inclusive: bool = False,
         enable_monitoring: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Analyze performance of a complete TBR analysis workflow.
 
@@ -129,11 +129,11 @@ class TBRPerformanceAnalyzer:
             Name of control column
         test_col : str
             Name of test column
-        pretest_start : Union[pd.Timestamp, int, float]
+        pretest_start : pd.Timestamp | int | float
             Start of pretest period
-        test_start : Union[pd.Timestamp, int, float]
+        test_start : pd.Timestamp | int | float
             Start of test period
-        test_end : Union[pd.Timestamp, int, float]
+        test_end : pd.Timestamp | int | float
             End of test period
         level : float, default 0.80
             Credibility level for analysis
@@ -146,7 +146,7 @@ class TBRPerformanceAnalyzer:
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Comprehensive performance analysis report
         """
         # Start monitoring if enabled
@@ -236,12 +236,12 @@ class TBRPerformanceAnalyzer:
         time_col: str,
         control_col: str,
         test_col: str,
-        pretest_start: Union[pd.Timestamp, int, float],
-        test_start: Union[pd.Timestamp, int, float],
-        test_end: Union[pd.Timestamp, int, float],
-        size_multipliers: Optional[List[float]] = None,
+        pretest_start: pd.Timestamp | int | float,
+        test_start: pd.Timestamp | int | float,
+        test_end: pd.Timestamp | int | float,
+        size_multipliers: list[float] | None = None,
         **kwargs: Any,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Analyze how TBR performance scales with different data sizes.
 
@@ -255,20 +255,20 @@ class TBRPerformanceAnalyzer:
             Name of control column
         test_col : str
             Name of test column
-        pretest_start : Union[pd.Timestamp, int, float]
+        pretest_start : pd.Timestamp | int | float
             Start of pretest period
-        test_start : Union[pd.Timestamp, int, float]
+        test_start : pd.Timestamp | int | float
             Start of test period
-        test_end : Union[pd.Timestamp, int, float]
+        test_end : pd.Timestamp | int | float
             End of test period
-        size_multipliers : List[float], default [0.5, 1.0, 2.0, 5.0]
+        size_multipliers : list[float], default [0.5, 1.0, 2.0, 5.0]
             Multipliers to apply to base data size
         **kwargs : dict
             Additional arguments for TBR analysis
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Scaling analysis results with performance characteristics
         """
         if size_multipliers is None:
@@ -349,9 +349,9 @@ class TBRPerformanceAnalyzer:
     def compare_tbr_configurations(
         self,
         data: pd.DataFrame,
-        configurations: List[Dict[str, Any]],
-        base_config: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        configurations: list[dict[str, Any]],
+        base_config: dict[str, Any],
+    ) -> dict[str, Any]:
         """
         Compare performance across different TBR analysis configurations.
 
@@ -359,14 +359,14 @@ class TBRPerformanceAnalyzer:
         ----------
         data : pd.DataFrame
             Dataset for comparison
-        configurations : List[Dict[str, Any]]
+        configurations : list[dict[str, Any]]
             List of TBR configuration dictionaries to compare
-        base_config : Dict[str, Any]
+        base_config : dict[str, Any]
             Base configuration for comparison
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Configuration comparison results with performance metrics
         """
         comparison_results = []
@@ -444,22 +444,22 @@ class TBRPerformanceAnalyzer:
         }
 
     def get_optimization_recommendations(
-        self, performance_report: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, performance_report: dict[str, Any]
+    ) -> dict[str, Any]:
         """
         Generate optimization recommendations based on performance analysis.
 
         Parameters
         ----------
-        performance_report : Dict[str, Any]
+        performance_report : dict[str, Any]
             Performance report from analyze_tbr_performance
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Optimization recommendations with specific actions
         """
-        recommendations: Dict[str, List[str]] = {
+        recommendations: dict[str, list[str]] = {
             "priority_actions": [],
             "data_optimization": [],
             "computational_optimization": [],
@@ -526,7 +526,7 @@ class TBRPerformanceAnalyzer:
         return recommendations
 
     def set_performance_baseline(
-        self, baseline_name: str, performance_report: Dict[str, Any]
+        self, baseline_name: str, performance_report: dict[str, Any]
     ) -> None:
         """
         Set a performance baseline for future comparisons.
@@ -535,7 +535,7 @@ class TBRPerformanceAnalyzer:
         ----------
         baseline_name : str
             Name for the baseline
-        performance_report : Dict[str, Any]
+        performance_report : dict[str, Any]
             Performance report to use as baseline
         """
         self.baseline_metrics[baseline_name] = {
@@ -553,21 +553,21 @@ class TBRPerformanceAnalyzer:
         )
 
     def compare_to_baseline(
-        self, performance_report: Dict[str, Any], baseline_name: str
-    ) -> Dict[str, Any]:
+        self, performance_report: dict[str, Any], baseline_name: str
+    ) -> dict[str, Any]:
         """
         Compare current performance to a stored baseline.
 
         Parameters
         ----------
-        performance_report : Dict[str, Any]
+        performance_report : dict[str, Any]
             Current performance report
         baseline_name : str
             Name of baseline to compare against
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Comparison results with regression/improvement analysis
         """
         if baseline_name not in self.baseline_metrics:
@@ -614,14 +614,14 @@ class TBRPerformanceAnalyzer:
         return comparison
 
     def print_performance_summary(
-        self, performance_report: Dict[str, Any], include_recommendations: bool = True
+        self, performance_report: dict[str, Any], include_recommendations: bool = True
     ) -> None:
         """
         Print a formatted summary of performance analysis results.
 
         Parameters
         ----------
-        performance_report : Dict[str, Any]
+        performance_report : dict[str, Any]
             Performance report to summarize
         include_recommendations : bool, default True
             Whether to include optimization recommendations
@@ -693,8 +693,8 @@ class TBRPerformanceAnalyzer:
         self,
         data: pd.DataFrame,
         time_col: str,
-        start: Union[pd.Timestamp, int, float],
-        end: Union[pd.Timestamp, int, float],
+        start: pd.Timestamp | int | float,
+        end: pd.Timestamp | int | float,
         inclusive: bool = False,
     ) -> int:
         """Calculate the length of a time period in the data."""
@@ -738,8 +738,8 @@ class TBRPerformanceAnalyzer:
         return replicated_data.iloc[:target_size].reset_index(drop=True)
 
     def _analyze_scaling_patterns(
-        self, scaling_results: List[Dict[str, Any]]
-    ) -> Dict[str, Any]:
+        self, scaling_results: list[dict[str, Any]]
+    ) -> dict[str, Any]:
         """Analyze scaling patterns from scaling test results."""
         sizes = np.array([r["data_size"] for r in scaling_results])
         durations = np.array([r["total_duration"] for r in scaling_results])
@@ -778,8 +778,8 @@ class TBRPerformanceAnalyzer:
         return {"error": "Insufficient data for scaling analysis"}
 
     def _generate_scaling_recommendations(
-        self, scaling_results: List[Dict[str, Any]]
-    ) -> List[str]:
+        self, scaling_results: list[dict[str, Any]]
+    ) -> list[str]:
         """Generate recommendations based on scaling analysis."""
         recommendations = []
 
@@ -829,8 +829,8 @@ class TBRPerformanceAnalyzer:
         return recommendations
 
     def _generate_configuration_recommendations(
-        self, comparison_results: List[Dict[str, Any]]
-    ) -> List[str]:
+        self, comparison_results: list[dict[str, Any]]
+    ) -> list[str]:
         """Generate recommendations based on configuration comparison."""
         recommendations = []
 
@@ -869,9 +869,9 @@ def quick_performance_check(
     time_col: str,
     control_col: str,
     test_col: str,
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     **kwargs: Any,
 ) -> None:
     """
@@ -887,11 +887,11 @@ def quick_performance_check(
         Name of control column
     test_col : str
         Name of test column
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Start of pretest period
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Start of test period
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         End of test period
     **kwargs : dict
         Additional arguments for TBR analysis
@@ -918,12 +918,12 @@ def optimize_tbr_data_size(
     time_col: str,
     control_col: str,
     test_col: str,
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     target_duration: float = 30.0,
     **kwargs: Any,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Find optimal data size for TBR analysis based on target duration.
 
@@ -937,11 +937,11 @@ def optimize_tbr_data_size(
         Name of control column
     test_col : str
         Name of test column
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Start of pretest period
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Start of test period
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         End of test period
     target_duration : float, default 30.0
         Target analysis duration in seconds
@@ -950,7 +950,7 @@ def optimize_tbr_data_size(
 
     Returns
     -------
-    Dict[str, Any]
+    dict[str, Any]
         Optimization results with recommended data size
     """
     analyzer = TBRPerformanceAnalyzer()

@@ -28,13 +28,13 @@ Examples
 """
 
 import math
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import pandas as pd
 
 
 def validate_model_parameters_dict(
-    params: Dict[str, Union[float, int]], required_keys: Optional[List[str]] = None
+    params: dict[str, float | int], required_keys: list[str] | None = None
 ) -> None:
     """
     Validate model parameters dictionary structure and types.
@@ -45,9 +45,9 @@ def validate_model_parameters_dict(
 
     Parameters
     ----------
-    params : Dict[str, Union[float, int]]
+    params : dict[str, float | int]
         Dictionary containing model parameters
-    required_keys : List[str], optional
+    required_keys : list[str], optional
         List of required parameter keys. If None, uses default TBR model keys.
 
     Raises
@@ -132,7 +132,7 @@ def validate_model_parameters_dict(
 
 
 def validate_tbr_output_structure(
-    tbr_dataframe: pd.DataFrame, required_columns: Optional[List[str]] = None
+    tbr_dataframe: pd.DataFrame, required_columns: list[str] | None = None
 ) -> None:
     """
     Validate TBR output DataFrame structure and column requirements.
@@ -145,7 +145,7 @@ def validate_tbr_output_structure(
     ----------
     tbr_dataframe : pd.DataFrame
         TBR analysis output DataFrame to validate
-    required_columns : List[str], optional
+    required_columns : list[str], optional
         List of required column names. If None, uses default TBR output columns.
 
     Raises
@@ -212,7 +212,7 @@ def validate_tbr_output_structure(
 
 
 def validate_analysis_results_tuple(
-    results: Tuple[pd.DataFrame, pd.DataFrame], expected_length: int = 2
+    results: tuple[pd.DataFrame, pd.DataFrame], expected_length: int = 2
 ) -> None:
     """
     Validate analysis results tuple structure and contents.
@@ -222,7 +222,7 @@ def validate_analysis_results_tuple(
 
     Parameters
     ----------
-    results : Tuple[pd.DataFrame, pd.DataFrame]
+    results : tuple[pd.DataFrame, pd.DataFrame]
         Tuple containing analysis results (typically tbr_dataframe, tbr_summaries)
     expected_length : int, default 2
         Expected number of elements in the tuple
@@ -271,9 +271,9 @@ def validate_analysis_results_tuple(
 
 
 def validate_nested_dict_structure(
-    data: Dict[str, Any],
-    required_keys: List[str],
-    value_types: Optional[Dict[str, type]] = None,
+    data: dict[str, Any],
+    required_keys: list[str],
+    value_types: dict[str, type] | None = None,
     allow_extra_keys: bool = True,
 ) -> None:
     """
@@ -284,11 +284,11 @@ def validate_nested_dict_structure(
 
     Parameters
     ----------
-    data : Dict[str, Any]
+    data : dict[str, Any]
         Dictionary to validate
-    required_keys : List[str]
+    required_keys : list[str]
         List of keys that must be present
-    value_types : Dict[str, type], optional
+    value_types : dict[str, type], optional
         Dictionary mapping keys to expected value types
     allow_extra_keys : bool, default True
         Whether to allow keys not in required_keys

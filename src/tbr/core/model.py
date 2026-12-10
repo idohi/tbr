@@ -43,7 +43,7 @@ attributes (``results_``, ``summaries_``, ``params_``), which validate fitted st
 before access.
 """
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -220,12 +220,12 @@ class TBRAnalysis:
 
         # Initialize state (will be set by fit())
         self._fitted = False
-        self._results: Optional[pd.DataFrame] = None
-        self._summaries: Optional[pd.DataFrame] = None
-        self._params: Optional[Dict[str, Any]] = None
-        self._fit_info: Optional[Dict[str, Any]] = None
+        self._results: pd.DataFrame | None = None
+        self._summaries: pd.DataFrame | None = None
+        self._params: dict[str, Any] | None = None
+        self._fit_info: dict[str, Any] | None = None
 
-    def __getstate__(self) -> Dict[str, Any]:
+    def __getstate__(self) -> dict[str, Any]:
         """Return explicitly versioned state for same-version pickle round trips."""
         if type(self) is not TBRAnalysis:
             raise ValueError(
@@ -263,9 +263,9 @@ class TBRAnalysis:
         time_col: str,
         control_col: str,
         test_col: str,
-        pretest_start: Union[pd.Timestamp, int, float],
-        test_start: Union[pd.Timestamp, int, float],
-        test_end: Union[pd.Timestamp, int, float],
+        pretest_start: pd.Timestamp | int | float,
+        test_start: pd.Timestamp | int | float,
+        test_end: pd.Timestamp | int | float,
     ) -> "TBRAnalysis":
         """
         Fit TBR model to data and store results.
@@ -283,11 +283,11 @@ class TBRAnalysis:
             Name of control group metric column.
         test_col : str
             Name of test group metric column.
-        pretest_start : Union[pd.Timestamp, int, float]
+        pretest_start : pd.Timestamp | int | float
             Start time of pretest period (inclusive).
-        test_start : Union[pd.Timestamp, int, float]
+        test_start : pd.Timestamp | int | float
             Start time of test period (inclusive).
-        test_end : Union[pd.Timestamp, int, float]
+        test_end : pd.Timestamp | int | float
             End time of test period (inclusive/exclusive based on test_end_inclusive).
 
         Returns
@@ -466,7 +466,7 @@ class TBRAnalysis:
         # Return self for method chaining
         return self
 
-    def get_params(self, deep: bool = True) -> Dict[str, Any]:
+    def get_params(self, deep: bool = True) -> dict[str, Any]:
         """
         Get configuration parameters for this estimator.
 
@@ -704,10 +704,10 @@ class TBRAnalysis:
         time_col: str,
         control_col: str,
         test_col: str,
-        pretest_start: Union[pd.Timestamp, int, float],
-        test_start: Union[pd.Timestamp, int, float],
-        test_end: Union[pd.Timestamp, int, float],
-        control_values: Optional[Union[pd.Series, np.ndarray]] = None,
+        pretest_start: pd.Timestamp | int | float,
+        test_start: pd.Timestamp | int | float,
+        test_end: pd.Timestamp | int | float,
+        control_values: pd.Series | np.ndarray | None = None,
     ) -> TBRPredictionResult:
         """
         Fit model and immediately return predictions (convenience method).
@@ -726,13 +726,13 @@ class TBRAnalysis:
             Name of control group metric column.
         test_col : str
             Name of test group metric column.
-        pretest_start : Union[pd.Timestamp, int, float]
+        pretest_start : pd.Timestamp | int | float
             Start time of pretest period (inclusive).
-        test_start : Union[pd.Timestamp, int, float]
+        test_start : pd.Timestamp | int | float
             Start time of test period (inclusive).
-        test_end : Union[pd.Timestamp, int, float]
+        test_end : pd.Timestamp | int | float
             End time of test period (inclusive/exclusive based on test_end_inclusive).
-        control_values : Union[pd.Series, np.ndarray], optional
+        control_values : pd.Series | np.ndarray, optional
             Control group values to generate predictions for. If None, uses
             control values from the test period. Python sequences such as
             lists and tuples are accepted and converted to an array.
@@ -783,9 +783,9 @@ class TBRAnalysis:
         time_col: str,
         control_col: str,
         test_col: str,
-        pretest_start: Union[pd.Timestamp, int, float],
-        test_start: Union[pd.Timestamp, int, float],
-        test_end: Union[pd.Timestamp, int, float],
+        pretest_start: pd.Timestamp | int | float,
+        test_start: pd.Timestamp | int | float,
+        test_end: pd.Timestamp | int | float,
     ) -> TBRSummaryResult:
         """
         Fit model and immediately return final summary (convenience method).
@@ -804,11 +804,11 @@ class TBRAnalysis:
             Name of control group metric column.
         test_col : str
             Name of test group metric column.
-        pretest_start : Union[pd.Timestamp, int, float]
+        pretest_start : pd.Timestamp | int | float
             Start time of pretest period (inclusive).
-        test_start : Union[pd.Timestamp, int, float]
+        test_start : pd.Timestamp | int | float
             Start time of test period (inclusive).
-        test_end : Union[pd.Timestamp, int, float]
+        test_end : pd.Timestamp | int | float
             End time of test period (inclusive/exclusive based on test_end_inclusive).
 
         Returns
@@ -863,7 +863,7 @@ class TBRAnalysis:
 
     def predict(
         self,
-        control_values: Optional[Union[pd.Series, np.ndarray]] = None,
+        control_values: pd.Series | np.ndarray | None = None,
     ) -> TBRPredictionResult:
         r"""
         Generate counterfactual predictions using the fitted TBR model.
@@ -873,7 +873,7 @@ class TBRAnalysis:
 
         Parameters
         ----------
-        control_values : Union[pd.Series, np.ndarray], optional
+        control_values : pd.Series | np.ndarray, optional
             Control group values to generate predictions for. If None (default),
             uses control values from the test period of the fitted data.
             NumPy arrays, pandas Series, and Python sequences such as lists and
@@ -1245,7 +1245,7 @@ class TBRAnalysis:
         self,
         start_position: int,
         end_position: int,
-        ci_level: Optional[float] = None,
+        ci_level: float | None = None,
     ) -> TBRSubintervalResult:
         """
         Analyze treatment effect for a custom subinterval of the test period.
@@ -1706,7 +1706,7 @@ class TBRAnalysis:
         return self._summaries
 
     @property
-    def params_(self) -> Dict[str, Any]:
+    def params_(self) -> dict[str, Any]:
         """
         Regression model parameters from TBR analysis.
 

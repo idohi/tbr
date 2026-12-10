@@ -53,7 +53,7 @@ All diagnostic functions provide comprehensive statistical information
 for model validation and assumption checking.
 """
 
-from typing import Dict, List, TypedDict, Union, cast
+from typing import TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -105,12 +105,12 @@ class DiagnosticSummary(TypedDict):
     """Comprehensive diagnostic summary result."""
 
     goodness_of_fit: GoodnessOfFitMetrics
-    information_criteria: Dict[str, float]
+    information_criteria: dict[str, float]
     normality_test: NormalityTestResult
     homoscedasticity_test: HomoscedasticityTestResult
     independence_test: IndependenceTestResult
     overall_validity: bool
-    warnings: List[str]
+    warnings: list[str]
 
 
 # Export list for clean imports
@@ -131,7 +131,7 @@ __all__ = [
 
 def calculate_residuals(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> np.ndarray:
@@ -145,7 +145,7 @@ def calculate_residuals(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -200,7 +200,7 @@ def calculate_residuals(
 
 def calculate_standardized_residuals(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> np.ndarray:
@@ -214,7 +214,7 @@ def calculate_standardized_residuals(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -255,7 +255,7 @@ def calculate_standardized_residuals(
 
 def calculate_studentized_residuals(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> np.ndarray:
@@ -269,7 +269,7 @@ def calculate_studentized_residuals(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -323,7 +323,7 @@ def calculate_studentized_residuals(
 
 def calculate_goodness_of_fit(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> GoodnessOfFitMetrics:
@@ -337,7 +337,7 @@ def calculate_goodness_of_fit(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -346,7 +346,7 @@ def calculate_goodness_of_fit(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing goodness-of-fit metrics:
         - 'r_squared': Coefficient of determination (R²)
         - 'adj_r_squared': Adjusted R²
@@ -425,10 +425,10 @@ def calculate_goodness_of_fit(
 
 def calculate_information_criteria(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Calculate information criteria (AIC, BIC) for model selection.
 
@@ -439,7 +439,7 @@ def calculate_information_criteria(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -448,7 +448,7 @@ def calculate_information_criteria(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing information criteria:
         - 'aic': Akaike Information Criterion
         - 'bic': Bayesian Information Criterion
@@ -516,7 +516,7 @@ def check_normality(residuals: np.ndarray) -> NormalityTestResult:
 
     Returns
     -------
-    Dict[str, Union[float, bool]]
+    dict[str, float | bool]
         Dictionary containing test results:
         - 'statistic': Shapiro-Wilk test statistic
         - 'p_value': P-value of the test
@@ -553,7 +553,7 @@ def check_normality(residuals: np.ndarray) -> NormalityTestResult:
 
 def check_homoscedasticity(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> HomoscedasticityTestResult:
@@ -567,7 +567,7 @@ def check_homoscedasticity(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -576,7 +576,7 @@ def check_homoscedasticity(
 
     Returns
     -------
-    Dict[str, Union[float, bool]]
+    dict[str, float | bool]
         Dictionary containing test results:
         - 'statistic': Breusch-Pagan test statistic
         - 'p_value': P-value of the test
@@ -653,7 +653,7 @@ def check_independence(residuals: np.ndarray) -> IndependenceTestResult:
 
     Returns
     -------
-    Dict[str, Union[float, bool]]
+    dict[str, float | bool]
         Dictionary containing test results:
         - 'statistic': Durbin-Watson test statistic
         - 'interpretation': Interpretation of the statistic
@@ -698,7 +698,7 @@ def check_independence(residuals: np.ndarray) -> IndependenceTestResult:
 
 def create_diagnostic_summary(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
 ) -> DiagnosticSummary:
@@ -712,7 +712,7 @@ def create_diagnostic_summary(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -721,7 +721,7 @@ def create_diagnostic_summary(
 
     Returns
     -------
-    Dict[str, Union[Dict, bool, str]]
+    dict[str, dict | bool | str]
         Comprehensive diagnostic summary containing:
         - 'goodness_of_fit': Goodness-of-fit metrics
         - 'information_criteria': AIC, BIC values
@@ -797,11 +797,11 @@ def create_diagnostic_summary(
 
 def validate_model_assumptions(
     data: pd.DataFrame,
-    model_params: Dict[str, float],
+    model_params: dict[str, float],
     control_col: str,
     test_col: str,
     alpha: float = 0.05,
-) -> Dict[str, Union[bool, str, float]]:
+) -> dict[str, bool | str | float]:
     """
     Validate all regression assumptions with customizable significance level.
 
@@ -812,7 +812,7 @@ def validate_model_assumptions(
     ----------
     data : pd.DataFrame
         Data used for regression fitting
-    model_params : Dict[str, float]
+    model_params : dict[str, float]
         Regression parameters from fit_regression_model()
     control_col : str
         Name of the control group metric column
@@ -823,7 +823,7 @@ def validate_model_assumptions(
 
     Returns
     -------
-    Dict[str, Union[bool, str, float]]
+    dict[str, bool | str | float]
         Validation results containing:
         - 'linearity_valid': Boolean for linearity assumption
         - 'normality_valid': Boolean for normality assumption

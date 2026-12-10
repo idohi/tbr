@@ -305,7 +305,7 @@ class TestAnalyzeMultipleSubintervals:
 
         # Results should be identical
         for _i, (multiple_result, individual_result) in enumerate(
-            zip(multiple_results, individual_results)
+            zip(multiple_results, individual_results, strict=True)
         ):
             for key in ["estimate", "se", "precision", "lower", "upper"]:
                 assert multiple_result[key] == pytest.approx(

@@ -8,8 +8,9 @@ import os
 import pydoc
 import re
 from collections import Counter
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Iterable, Sequence, get_args, get_origin, get_type_hints
+from typing import get_args, get_origin, get_type_hints
 
 import pytest
 
@@ -757,7 +758,7 @@ def test_migration_guide_documents_exact_subinterval_callable_changes() -> None:
     start_position: int,
     end_position: int,
     ci_level: float,
-) -> Dict[str, float]""",
+) -> dict[str, float]""",
         """TBRAnalysis.analyze_subinterval(
     start_day: int,
     end_day: int,
@@ -766,7 +767,7 @@ def test_migration_guide_documents_exact_subinterval_callable_changes() -> None:
         """TBRAnalysis.analyze_subinterval(
     start_position: int,
     end_position: int,
-    ci_level: Optional[float] = None,
+    ci_level: float | None = None,
 ) -> TBRSubintervalResult""",
     )
     compute_routes = (

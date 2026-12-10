@@ -39,8 +39,6 @@ Examples
 ... )
 """
 
-from typing import Dict, Tuple
-
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -57,7 +55,7 @@ def fit_regression_model(
     learning_data: pd.DataFrame,
     control_col: str,
     test_col: str,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Fit TBR regression model using OLS on pretest period.
 
@@ -78,7 +76,7 @@ def fit_regression_model(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing regression parameters:
         - 'alpha': Intercept (α)
         - 'beta': Slope coefficient (β)
@@ -282,7 +280,7 @@ def calculate_variances(
     sigma: float,
     n_pretest: int,
     pretest_sum_x_squared_deviations: float,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Calculate model and prediction variances for given x values.
 
@@ -305,7 +303,7 @@ def calculate_variances(
 
     Returns
     -------
-    Tuple[np.ndarray, np.ndarray]
+    tuple[np.ndarray, np.ndarray]
         (model_variances, prediction_variances) where:
         - model_variances: Uncertainty in fitted values only
         - prediction_variances: Total uncertainty including residual noise

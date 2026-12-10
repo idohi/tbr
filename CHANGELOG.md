@@ -46,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** Incremental summaries now expose `test_position` instead of
   `test_day`, and incremental posterior mappings expose `"position"` instead
   of `"day"`.
+- Public type annotations now use built-in generics and `|` unions (for
+  example `dict[str, float]` and `float | None`) instead of `typing.Dict` and
+  `typing.Optional`. Numerical results and calling behavior are unchanged;
+  code that compares annotation objects at runtime (for example through
+  `inspect.signature`) sees the new forms.
 
 ### Fixed
 - Default Tox Python test environments now install the declared `examples`

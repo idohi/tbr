@@ -1,7 +1,7 @@
 """Basic performance tests for TBR package functions."""
 
 import time
-from typing import Any, Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -247,7 +247,7 @@ class TestPerformanceUtilities:
     """Utility functions for performance testing."""
 
     @staticmethod
-    def time_function(func: Any, *args: Any, **kwargs: Any) -> Tuple[Any, float]:
+    def time_function(func: Any, *args: Any, **kwargs: Any) -> tuple[Any, float]:
         """Time a function execution."""
         start_time = time.time()
         result = func(*args, **kwargs)

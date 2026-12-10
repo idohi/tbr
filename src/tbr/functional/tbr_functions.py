@@ -58,8 +58,6 @@ causal effects with proper statistical uncertainty.
 See perform_tbr_analysis() for detailed usage and additional examples.
 """
 
-from typing import Dict, Union
-
 import numpy as np
 import pandas as pd
 
@@ -193,7 +191,7 @@ def fit_tbr_regression_model(
     learning_data: pd.DataFrame,
     control_col: str,
     test_col: str,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Fit TBR regression model using OLS on pretest period.
 
@@ -213,7 +211,7 @@ def fit_tbr_regression_model(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing regression parameters:
         - 'alpha': Intercept (α)
         - 'beta': Slope coefficient (β)
@@ -503,7 +501,7 @@ def compute_interval_estimate_and_ci(
     start_position: int,
     end_position: int,
     ci_level: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     r"""
     Compute a subinterval effect estimate and credible interval.
 
@@ -529,7 +527,7 @@ def compute_interval_estimate_and_ci(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Mapping with these stable keys:
 
         ``estimate`` : floating-point scalar
@@ -844,9 +842,9 @@ def perform_tbr_analysis(
     time_col: str,
     control_col: str,
     test_col: str,
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     level: float,
     threshold: float,
     test_end_inclusive: bool = False,
@@ -874,11 +872,11 @@ def perform_tbr_analysis(
     test_col : str
         Name of the numeric treatment/test metric column containing
         :math:`y_t`.
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Inclusive pretest start, with scalar type matching ``time_col``.
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Inclusive test start, with scalar type matching ``time_col``.
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         Test end, with scalar type matching ``time_col``. Inclusivity is
         controlled by ``test_end_inclusive``.
     level : float
