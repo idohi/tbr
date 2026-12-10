@@ -8,7 +8,7 @@ ensure optimal performance while maintaining mathematical accuracy.
 
 import gc
 import time
-from typing import Callable, Dict
+from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
@@ -42,7 +42,7 @@ class PerformanceBenchmarker:
     @staticmethod
     def benchmark_function(
         func: Callable, *args, n_runs: int = 5, warmup_runs: int = 2, **kwargs
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Benchmark a function with statistical analysis.
 
@@ -88,10 +88,10 @@ class PerformanceBenchmarker:
 
     @staticmethod
     def compare_performance(
-        core_stats: Dict[str, float],
-        func_stats: Dict[str, float],
+        core_stats: dict[str, float],
+        func_stats: dict[str, float],
         tolerance: float = 2.0,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Compare performance statistics between core and functional implementations.
 

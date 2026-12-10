@@ -211,7 +211,9 @@ class TestSubintervalBatchHelpers:
             ci_level=LEVEL,
         )
 
-        for (start_position, end_position), batch in zip(self.INTERVALS, results):
+        for (start_position, end_position), batch in zip(
+            self.INTERVALS, results, strict=True
+        ):
             single = fitted_model.analyze_subinterval(start_position, end_position)
             assert batch["estimate"] == pytest.approx(single.estimate, rel=1e-12)
             assert batch["se"] == pytest.approx(single.se, rel=1e-12)
@@ -230,7 +232,7 @@ class TestSubintervalBatchHelpers:
 
         assert len(summary) == len(self.INTERVALS)
         for row, (start_position, end_position) in zip(
-            summary.itertuples(index=False), self.INTERVALS
+            summary.itertuples(index=False), self.INTERVALS, strict=True
         ):
             single = fitted_model.analyze_subinterval(start_position, end_position)
             assert row.estimate == pytest.approx(single.estimate, rel=1e-12)

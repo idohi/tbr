@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tarfile
 from pathlib import Path
-from typing import List, Set, Tuple
 
 import pytest
 
@@ -39,7 +38,7 @@ def _git(*args: str, cwd: Path) -> str:
     return completed.stdout
 
 
-def _tracked_files() -> List[str]:
+def _tracked_files() -> list[str]:
     """Return repository files tracked by git."""
     return [
         path for path in _git("ls-files", "-z", cwd=REPOSITORY_ROOT).split("\0") if path
@@ -49,7 +48,7 @@ def _tracked_files() -> List[str]:
 @pytest.fixture(scope="module")
 def sdist_contents(
     tmp_path_factory: pytest.TempPathFactory,
-) -> Tuple[Set[str], Set[str]]:
+) -> tuple[set[str], set[str]]:
     """Build an sdist from a checkout that also contains untracked files."""
     if shutil.which("git") is None or not (REPOSITORY_ROOT / ".git").exists():
         pytest.fail("building the sdist requires a git checkout")
@@ -114,7 +113,7 @@ def sdist_contents(
 
 
 def test_sdist_contains_only_tracked_files(
-    sdist_contents: Tuple[Set[str], Set[str]],
+    sdist_contents: tuple[set[str], set[str]],
 ) -> None:
     """Exclude untracked local files such as notes and generated documentation."""
     tracked, packaged = sdist_contents
@@ -128,7 +127,7 @@ def test_sdist_contains_only_tracked_files(
 
 
 def test_sdist_contains_tracked_sources_documentation_and_examples(
-    sdist_contents: Tuple[Set[str], Set[str]],
+    sdist_contents: tuple[set[str], set[str]],
 ) -> None:
     """Keep every tracked package source, documentation source and example in the sdist."""
     tracked, packaged = sdist_contents

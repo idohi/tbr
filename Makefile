@@ -102,7 +102,7 @@ format-check: ## Check code formatting without making changes
 
 type-check: ## Run type checking with mypy
 	@echo "$(BLUE)Running type checks...$(NC)"
-	@mypy $(SRC_DIR)/$(PACKAGE_NAME)
+	@mypy $(SRC_DIR)/$(PACKAGE_NAME) $(TEST_DIR)/typing
 	@echo "$(GREEN)✅ Type checking completed$(NC)"
 
 docstring: ## Check docstring style and coverage

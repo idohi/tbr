@@ -3,7 +3,6 @@
 import inspect
 import re
 import warnings
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -169,7 +168,7 @@ def test_subinterval_public_signatures_are_exact():
     ]
     for route in compute_routes:
         assert _parameter_contract(route) == required_compute_parameters
-        assert inspect.signature(route).return_annotation == Dict[str, float]
+        assert inspect.signature(route).return_annotation == dict[str, float]
 
     assert _parameter_contract(analysis.analyze_multiple_subintervals) == [
         (
@@ -188,13 +187,13 @@ def test_subinterval_public_signatures_are_exact():
             "intervals",
             inspect.Parameter.POSITIONAL_OR_KEYWORD,
             inspect.Parameter.empty,
-            List[Tuple[int, int]],
+            list[tuple[int, int]],
         ),
         ("ci_level", inspect.Parameter.POSITIONAL_OR_KEYWORD, 0.80, float),
     ]
     assert (
         inspect.signature(analysis.analyze_multiple_subintervals).return_annotation
-        == List[Dict[str, float]]
+        == list[dict[str, float]]
     )
 
     assert _parameter_contract(analysis.create_subinterval_summary) == [
@@ -214,7 +213,7 @@ def test_subinterval_public_signatures_are_exact():
             "intervals",
             inspect.Parameter.POSITIONAL_OR_KEYWORD,
             inspect.Parameter.empty,
-            List[Tuple[int, int]],
+            list[tuple[int, int]],
         ),
         ("ci_level", inspect.Parameter.POSITIONAL_OR_KEYWORD, 0.80, float),
         ("threshold", inspect.Parameter.POSITIONAL_OR_KEYWORD, 0.0, float),
@@ -252,7 +251,7 @@ def test_subinterval_public_signatures_are_exact():
             inspect.Parameter.empty,
             int,
         ),
-        ("ci_level", inspect.Parameter.POSITIONAL_OR_KEYWORD, None, Optional[float]),
+        ("ci_level", inspect.Parameter.POSITIONAL_OR_KEYWORD, None, float | None),
     ]
     assert (
         inspect.signature(tbr.TBRAnalysis.analyze_subinterval).return_annotation

@@ -23,7 +23,6 @@ Performance Criteria
 """
 
 import time
-from typing import Dict
 
 import numpy as np
 import pandas as pd
@@ -50,7 +49,7 @@ class PerformanceBenchmarker:
         self.n_iterations = n_iterations
         self.warmup = warmup
 
-    def benchmark_function(self, func, *args, **kwargs) -> Dict:
+    def benchmark_function(self, func, *args, **kwargs) -> dict:
         """
         Benchmark a function.
 
@@ -78,8 +77,8 @@ class PerformanceBenchmarker:
         }
 
     def compare_performance(
-        self, stats1: Dict, stats2: Dict, tolerance: float = 2.0
-    ) -> Dict:
+        self, stats1: dict, stats2: dict, tolerance: float = 2.0
+    ) -> dict:
         """
         Compare performance between two benchmarks.
 

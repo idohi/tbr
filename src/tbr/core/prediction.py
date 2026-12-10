@@ -47,7 +47,7 @@ This module contains the core mathematical implementations for TBR prediction an
 Other modules can import and use these functions as building blocks.
 """
 
-from typing import Dict, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -249,7 +249,7 @@ def compute_interval_estimate_and_ci(
     start_position: int,
     end_position: int,
     ci_level: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute cumulative treatment effect estimate and credible interval for a subinterval.
 
@@ -277,7 +277,7 @@ def compute_interval_estimate_and_ci(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing:
         - 'estimate': Cumulative treatment effect for the subinterval
         - 'se': Standard error of the estimate

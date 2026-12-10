@@ -30,7 +30,7 @@ Examples
 ... )
 """
 
-from typing import Dict, Tuple, Union, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -39,11 +39,11 @@ import pandas as pd
 def split_time_series_by_periods(
     aggregated_data: pd.DataFrame,
     time_col: str,
-    pretest_start: Union[pd.Timestamp, int, float],
-    test_start: Union[pd.Timestamp, int, float],
-    test_end: Union[pd.Timestamp, int, float],
+    pretest_start: pd.Timestamp | int | float,
+    test_start: pd.Timestamp | int | float,
+    test_end: pd.Timestamp | int | float,
     test_end_inclusive: bool = False,
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
     Split aggregated time series data into baseline, pretest, test and cooldown periods.
 
@@ -56,18 +56,18 @@ def split_time_series_by_periods(
         Time series data with columns for time, control, and test metrics
     time_col : str
         Name of the time column
-    pretest_start : Union[pd.Timestamp, int, float]
+    pretest_start : pd.Timestamp | int | float
         Start time of pretest period (always inclusive)
-    test_start : Union[pd.Timestamp, int, float]
+    test_start : pd.Timestamp | int | float
         Start time of test period (always inclusive)
-    test_end : Union[pd.Timestamp, int, float]
+    test_end : pd.Timestamp | int | float
         End time of test period
     test_end_inclusive : bool, default False
         Whether to include the test_end boundary in the test period
 
     Returns
     -------
-    Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]
+    tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]
         (baseline_data, pretest_data, test_data, cooldown_data) - DataFrames for each period
 
     Examples
@@ -116,7 +116,7 @@ def extract_regression_arrays(
     learning_data: pd.DataFrame,
     control_col: str,
     test_col: str,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Extract arrays from DataFrame for regression analysis.
 
@@ -134,7 +134,7 @@ def extract_regression_arrays(
 
     Returns
     -------
-    Tuple[np.ndarray, np.ndarray]
+    tuple[np.ndarray, np.ndarray]
         (x, y) arrays where x is control values and y is test values
 
     Examples
@@ -236,7 +236,7 @@ def prepare_regression_arrays(x: np.ndarray, add_constant: bool = True) -> np.nd
         return x
 
 
-def calculate_basic_statistics(x: np.ndarray) -> Dict[str, float]:
+def calculate_basic_statistics(x: np.ndarray) -> dict[str, float]:
     """
     Calculate basic statistical measures for array data.
 
@@ -250,7 +250,7 @@ def calculate_basic_statistics(x: np.ndarray) -> Dict[str, float]:
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing basic statistics:
         - 'mean': Sample mean
         - 'sum_squared_deviations': Sum of squared deviations from mean

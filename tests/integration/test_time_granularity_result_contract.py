@@ -29,7 +29,8 @@ CANONICAL_FIELDS = (
 )
 
 # Repository fixture created with the published v0.1.6 result fields and
-# portable pickle protocol 4, supported across Python 3.8-3.12.
+# portable pickle protocol 4, supported on every Python version this package
+# supports.
 V016_SUBINTERVAL_PICKLE = base64.b64decode(
     b"gASVsgAAAAAAAACMEHRici5jb3JlLnJlc3VsdHOUjBRUQlJTdWJpbnRlcnZhbFJlc3Vs"
     b"dJSTlCmBlH2UKIwIZXN0aW1hdGWUR0BGmZmZmZmajAVsb3dlcpRHQD4ZmZmZmZqMBXVw"

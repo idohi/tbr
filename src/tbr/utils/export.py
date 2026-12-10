@@ -58,7 +58,7 @@ Export OOP API results:
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Union
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -152,7 +152,7 @@ def safe_json_serialize(obj: Any) -> Any:
 
 def export_to_json(
     obj: Any,
-    filepath: Union[str, Path],
+    filepath: str | Path,
     include_metadata: bool = True,
     indent: int = 2,
 ) -> None:
@@ -241,7 +241,7 @@ def export_to_json(
 
 def export_to_csv(
     obj: Any,
-    filepath: Union[str, Path],
+    filepath: str | Path,
     include_index: bool = True,
     **kwargs: Any,
 ) -> None:
@@ -322,7 +322,7 @@ def export_to_csv(
         df.to_csv(filepath, index=include_index, **kwargs)
 
 
-def load_json(filepath: Union[str, Path]) -> Dict[str, Any]:
+def load_json(filepath: str | Path) -> dict[str, Any]:
     """
     Load JSON file exported by export_to_json().
 
@@ -348,5 +348,5 @@ def load_json(filepath: Union[str, Path]) -> Dict[str, Any]:
     filepath = Path(filepath)
 
     with open(filepath, encoding="utf-8") as f:
-        result: Dict[str, Any] = json.load(f)
+        result: dict[str, Any] = json.load(f)
         return result

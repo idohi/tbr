@@ -7,7 +7,7 @@ compatibility and mathematical accuracy.
 """
 
 import time
-from typing import Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -246,7 +246,7 @@ class TestCrossImplementationValidation:
 class TestPerformanceParityValidation:
     """Validate performance parity between core and functional implementations."""
 
-    def _benchmark_function(self, func, *args, **kwargs) -> Tuple[float, any]:
+    def _benchmark_function(self, func, *args, **kwargs) -> tuple[float, Any]:
         """Benchmark a function and return execution time and result."""
         start_time = time.perf_counter()
         result = func(*args, **kwargs)

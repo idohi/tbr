@@ -70,8 +70,6 @@ Create comprehensive summary:
 ... )
 """
 
-from typing import Dict, List, Tuple
-
 import numpy as np
 import pandas as pd
 
@@ -85,7 +83,7 @@ def compute_interval_estimate_and_ci(
     start_position: int,
     end_position: int,
     ci_level: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     r"""
     Compute a subinterval effect estimate and credible interval.
 
@@ -118,7 +116,7 @@ def compute_interval_estimate_and_ci(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Subinterval result mapping. See Notes for the stable schema.
 
     Raises
@@ -264,9 +262,9 @@ def compute_interval_estimate_and_ci(
 def analyze_multiple_subintervals(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    intervals: List[Tuple[int, int]],
+    intervals: list[tuple[int, int]],
     ci_level: float = 0.80,
-) -> List[Dict[str, float]]:
+) -> list[dict[str, float]]:
     r"""
     Analyze multiple subintervals simultaneously for comparative analysis.
 
@@ -286,7 +284,7 @@ def analyze_multiple_subintervals(
         TBR summary containing ``sigma``, ``t_dist_df`` (Student-t regression
         degrees of freedom :math:`\nu`), ``var_alpha``, ``var_beta``, and
         ``alpha_beta_cov`` (covariance of the intercept and slope estimates).
-    intervals : List[Tuple[int, int]]
+    intervals : list[tuple[int, int]]
         Non-empty list of ``(start_position, end_position)`` pairs denoting
         inclusive one-based positions among ordered test observations. Each
         start must be at least 1 and no greater than its end, and each end no
@@ -297,7 +295,7 @@ def analyze_multiple_subintervals(
 
     Returns
     -------
-    List[Dict[str, float]]
+    list[dict[str, float]]
         Results in the same order as ``intervals``. See Notes for the stable
         mapping schema.
 
@@ -426,7 +424,7 @@ def analyze_multiple_subintervals(
 def create_subinterval_summary(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    intervals: List[Tuple[int, int]],
+    intervals: list[tuple[int, int]],
     ci_level: float = 0.80,
     threshold: float = 0.0,
 ) -> pd.DataFrame:
@@ -448,7 +446,7 @@ def create_subinterval_summary(
         regression degrees of freedom :math:`\nu`), ``var_alpha``,
         ``var_beta``, and ``alpha_beta_cov`` (covariance of the intercept and
         slope estimates).
-    intervals : List[Tuple[int, int]]
+    intervals : list[tuple[int, int]]
         Non-empty list of inclusive one-based
         ``(start_position, end_position)`` pairs among ordered test
         observations in their existing order. Each pair selects
@@ -599,7 +597,7 @@ def create_subinterval_summary(
     # Create summary DataFrame
     summary_data = []
     for _i, ((start_position, end_position), result) in enumerate(
-        zip(intervals, results)
+        zip(intervals, results, strict=True)
     ):
         n_observations = end_position - start_position + 1
         if start_position == end_position:

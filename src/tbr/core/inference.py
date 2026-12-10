@@ -63,7 +63,6 @@ See individual function documentation for detailed usage and examples.
 """
 
 import math
-from typing import Dict
 
 import numpy as np
 
@@ -358,7 +357,7 @@ def calculate_credible_interval(
     standard_error: float,
     degrees_freedom: int,
     confidence_level: float = 0.95,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Calculate credible interval using t-distribution.
 
@@ -379,7 +378,7 @@ def calculate_credible_interval(
 
     Returns
     -------
-    Dict[str, float]
+    dict[str, float]
         Dictionary containing:
         - 'lower': Lower bound of credible interval
         - 'upper': Upper bound of credible interval

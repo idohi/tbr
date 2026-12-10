@@ -59,9 +59,10 @@ import os
 import time
 import tracemalloc
 import warnings
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Generator, List, Optional, Tuple, Union
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -74,15 +75,15 @@ class PerformanceMetrics:
 
     operation_name: str
     duration: float
-    memory_peak: Optional[float] = None
-    memory_current: Optional[float] = None
-    cpu_percent: Optional[float] = None
+    memory_peak: float | None = None
+    memory_current: float | None = None
+    cpu_percent: float | None = None
     function_calls: int = 0
     cache_hits: int = 0
     cache_misses: int = 0
-    start_time: Optional[float] = None
-    end_time: Optional[float] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    start_time: float | None = None
+    end_time: float | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -93,10 +94,10 @@ class EfficiencyReport:
     data_size: int
     computational_complexity: str
     efficiency_score: float
-    bottlenecks: List[str]
-    recommendations: List[str]
-    baseline_comparison: Optional[Dict[str, float]] = None
-    scaling_analysis: Optional[Dict[str, Any]] = None
+    bottlenecks: list[str]
+    recommendations: list[str]
+    baseline_comparison: dict[str, float] | None = None
+    scaling_analysis: dict[str, Any] | None = None
 
     def summary(self) -> str:
         """Generate a human-readable summary of the efficiency report."""
@@ -173,8 +174,8 @@ class PerformanceProfiler:
         """
         self.enable_memory_tracking = enable_memory_tracking
         self.enable_cpu_tracking = enable_cpu_tracking
-        self.metrics: Dict[str, PerformanceMetrics] = {}
-        self._active_profiles: Dict[str, Dict[str, Any]] = {}
+        self.metrics: dict[str, PerformanceMetrics] = {}
+        self._active_profiles: dict[str, dict[str, Any]] = {}
 
         # Initialize system monitoring
         if self.enable_cpu_tracking:
@@ -188,7 +189,7 @@ class PerformanceProfiler:
 
     @contextmanager
     def profile_context(
-        self, operation_name: str, metadata: Optional[Dict[str, Any]] = None
+        self, operation_name: str, metadata: dict[str, Any] | None = None
     ) -> Generator[PerformanceMetrics, None, None]:
         """
         Context manager for profiling code blocks.
@@ -290,9 +291,9 @@ class PerformanceProfiler:
         *args: Any,
         n_runs: int = 5,
         warmup_runs: int = 2,
-        operation_name: Optional[str] = None,
+        operation_name: str | None = None,
         **kwargs: Any,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Benchmark a function with statistical analysis.
 
@@ -313,7 +314,7 @@ class PerformanceProfiler:
 
         Returns
         -------
-        Dict[str, float]
+        dict[str, float]
             Statistical summary of benchmark results
         """
         if operation_name is None:
@@ -360,8 +361,8 @@ class PerformanceProfiler:
         return stats
 
     def get_metrics(
-        self, operation_name: Optional[str] = None
-    ) -> Union[Optional[PerformanceMetrics], Dict[str, PerformanceMetrics]]:
+        self, operation_name: str | None = None
+    ) -> PerformanceMetrics | None | dict[str, PerformanceMetrics]:
         """
         Retrieve performance metrics.
 
@@ -372,7 +373,7 @@ class PerformanceProfiler:
 
         Returns
         -------
-        PerformanceMetrics or Dict[str, PerformanceMetrics]
+        PerformanceMetrics or dict[str, PerformanceMetrics]
             Performance metrics for the specified operation or all operations
         """
         if operation_name is not None:
@@ -383,7 +384,7 @@ class PerformanceProfiler:
         """Clear all stored performance metrics."""
         self.metrics.clear()
 
-    def print_summary(self, operation_name: Optional[str] = None) -> None:
+    def print_summary(self, operation_name: str | None = None) -> None:
         """
         Print a formatted summary of performance metrics.
 
@@ -392,7 +393,7 @@ class PerformanceProfiler:
         operation_name : str, optional
             Specific operation to print summary for. If None, prints all operations.
         """
-        metrics_dict: Dict[str, Optional[PerformanceMetrics]]
+        metrics_dict: dict[str, PerformanceMetrics | None]
         if operation_name is not None:
             metrics_dict = {operation_name: self.metrics.get(operation_name)}
         else:
@@ -473,13 +474,13 @@ class EfficiencyMetrics:
 
     def __init__(self) -> None:
         """Initialize the efficiency metrics analyzer."""
-        self.baseline_metrics: Dict[str, Dict[str, float]] = {}
+        self.baseline_metrics: dict[str, dict[str, float]] = {}
         self.profiler = PerformanceProfiler()
 
     def analyze_workflow_efficiency(
         self,
         data_size: int,
-        operation_metrics: Dict[str, PerformanceMetrics],
+        operation_metrics: dict[str, PerformanceMetrics],
         operation_name: str = "tbr_workflow",
     ) -> EfficiencyReport:
         """
@@ -489,7 +490,7 @@ class EfficiencyMetrics:
         ----------
         data_size : int
             Size of the dataset being analyzed
-        operation_metrics : Dict[str, PerformanceMetrics]
+        operation_metrics : dict[str, PerformanceMetrics]
             Performance metrics from workflow execution
         operation_name : str, default "tbr_workflow"
             Name of the workflow being analyzed
@@ -540,8 +541,8 @@ class EfficiencyMetrics:
         )
 
     def analyze_scaling_behavior(
-        self, function: Callable, data_sizes: List[int], *args: Any, **kwargs: Any
-    ) -> Dict[str, Any]:
+        self, function: Callable, data_sizes: list[int], *args: Any, **kwargs: Any
+    ) -> dict[str, Any]:
         """
         Analyze how a function's performance scales with data size.
 
@@ -549,7 +550,7 @@ class EfficiencyMetrics:
         ----------
         function : Callable
             Function to analyze scaling behavior for
-        data_sizes : List[int]
+        data_sizes : list[int]
             List of data sizes to test
         *args : tuple
             Additional arguments for the function
@@ -558,7 +559,7 @@ class EfficiencyMetrics:
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Scaling analysis results including complexity estimation
         """
         scaling_results = []
@@ -606,7 +607,7 @@ class EfficiencyMetrics:
         }
 
     def set_baseline(
-        self, operation_name: str, metrics: Dict[str, PerformanceMetrics]
+        self, operation_name: str, metrics: dict[str, PerformanceMetrics]
     ) -> None:
         """
         Set baseline performance metrics for comparison.
@@ -615,7 +616,7 @@ class EfficiencyMetrics:
         ----------
         operation_name : str
             Name of the operation to set baseline for
-        metrics : Dict[str, PerformanceMetrics]
+        metrics : dict[str, PerformanceMetrics]
             Baseline performance metrics
         """
         baseline_summary = {
@@ -649,7 +650,7 @@ class EfficiencyMetrics:
         self,
         data_size: int,
         total_duration: float,
-        operation_metrics: Dict[str, PerformanceMetrics],
+        operation_metrics: dict[str, PerformanceMetrics],
     ) -> float:
         """Calculate efficiency score on a 0-10 scale."""
         # Base score on time per element (logarithmic scale)
@@ -700,10 +701,10 @@ class EfficiencyMetrics:
         return min(10.0, time_score + memory_score + operation_score)
 
     def _identify_bottlenecks(
-        self, operation_metrics: Dict[str, PerformanceMetrics]
-    ) -> List[str]:
+        self, operation_metrics: dict[str, PerformanceMetrics]
+    ) -> list[str]:
         """Identify performance bottlenecks in the workflow."""
-        bottlenecks: List[str] = []
+        bottlenecks: list[str] = []
 
         if not operation_metrics:
             return bottlenecks
@@ -737,9 +738,9 @@ class EfficiencyMetrics:
         self,
         data_size: int,
         total_duration: float,
-        operation_metrics: Dict[str, PerformanceMetrics],
-        bottlenecks: List[str],
-    ) -> List[str]:
+        operation_metrics: dict[str, PerformanceMetrics],
+        bottlenecks: list[str],
+    ) -> list[str]:
         """Generate optimization recommendations."""
         recommendations = []
 
@@ -792,8 +793,8 @@ class EfficiencyMetrics:
         self,
         operation_name: str,
         current_duration: float,
-        current_metrics: Dict[str, PerformanceMetrics],
-    ) -> Dict[str, float]:
+        current_metrics: dict[str, PerformanceMetrics],
+    ) -> dict[str, float]:
         """Compare current performance to baseline."""
         baseline = self.baseline_metrics[operation_name]
 
@@ -814,7 +815,7 @@ class EfficiencyMetrics:
 
     def _fit_complexity_models(
         self, sizes: np.ndarray, times: np.ndarray
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Fit different computational complexity models to scaling data."""
         models = {}
 
@@ -939,9 +940,9 @@ class PerformanceMonitor:
         """
         self.sampling_interval = sampling_interval
         self.monitoring = False
-        self.samples: List[Dict[str, Any]] = []
-        self.start_time: Optional[float] = None
-        self.process: Optional[psutil.Process]
+        self.samples: list[dict[str, Any]] = []
+        self.start_time: float | None = None
+        self.process: psutil.Process | None
 
         # Initialize system monitoring
         try:
@@ -998,13 +999,13 @@ class PerformanceMonitor:
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
 
-    def get_monitoring_report(self) -> Dict[str, Any]:
+    def get_monitoring_report(self) -> dict[str, Any]:
         """
         Generate a comprehensive monitoring report.
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Monitoring report with statistics and trends
         """
         if not self.samples:
@@ -1015,19 +1016,19 @@ class PerformanceMonitor:
 
         duration = df["timestamp"].max() if len(df) > 0 else 0
         sample_count = len(df)
-        cpu_stats: Dict[str, float] = {
+        cpu_stats: dict[str, float] = {
             "mean": df["cpu_percent"].mean(),
             "max": df["cpu_percent"].max(),
             "min": df["cpu_percent"].min(),
             "std": df["cpu_percent"].std(),
         }
-        memory_stats: Dict[str, float] = {
+        memory_stats: dict[str, float] = {
             "mean_mb": df["memory_mb"].mean(),
             "max_mb": df["memory_mb"].max(),
             "min_mb": df["memory_mb"].min(),
             "peak_percent": df["memory_percent"].max(),
         }
-        system_stats: Dict[str, float] = {
+        system_stats: dict[str, float] = {
             "cpu_mean": df["system_cpu_percent"].mean(),
             "cpu_max": df["system_cpu_percent"].max(),
             "memory_mean": df["system_memory_percent"].mean(),
@@ -1063,7 +1064,7 @@ def profile_tbr_workflow(
     *args: Any,
     enable_monitoring: bool = True,
     **kwargs: Any,
-) -> Tuple[Any, PerformanceMetrics, Optional[Dict[str, Any]]]:
+) -> tuple[Any, PerformanceMetrics, dict[str, Any] | None]:
     """
     Profile a complete TBR analysis workflow.
 
@@ -1080,7 +1081,7 @@ def profile_tbr_workflow(
 
     Returns
     -------
-    Tuple[Any, PerformanceMetrics, Optional[Dict[str, Any]]]
+    tuple[Any, PerformanceMetrics, dict[str, Any] | None]
         Analysis results, performance metrics, and monitoring report
     """
     profiler = PerformanceProfiler()
@@ -1102,14 +1103,14 @@ def profile_tbr_workflow(
 
 
 def benchmark_tbr_functions(
-    functions: Dict[str, Callable], test_data: Any, n_runs: int = 5
-) -> Dict[str, Dict[str, Union[float, str]]]:
+    functions: dict[str, Callable], test_data: Any, n_runs: int = 5
+) -> dict[str, dict[str, float | str]]:
     """
     Benchmark multiple TBR functions for performance comparison.
 
     Parameters
     ----------
-    functions : Dict[str, Callable]
+    functions : dict[str, Callable]
         Dictionary of function names to functions to benchmark
     test_data : Any
         Test data to use for benchmarking
@@ -1118,25 +1119,25 @@ def benchmark_tbr_functions(
 
     Returns
     -------
-    Dict[str, Dict[str, Union[float, str]]]
+    dict[str, dict[str, float | str]]
         Benchmark results for each function. Dict values are floats for successful
         benchmarks, or a dict with an 'error' key containing the error message string
         for failed benchmarks
     """
     profiler = PerformanceProfiler()
-    results: Dict[str, Dict[str, Union[float, str]]] = {}
+    results: dict[str, dict[str, float | str]] = {}
 
     for name, func in functions.items():
         try:
             if isinstance(test_data, (list, tuple)):
-                benchmark_stats: Dict[str, float] = profiler.benchmark_function(
+                benchmark_stats: dict[str, float] = profiler.benchmark_function(
                     func, *test_data, n_runs=n_runs
                 )
             else:
                 benchmark_stats = profiler.benchmark_function(
                     func, test_data, n_runs=n_runs
                 )
-            # Convert Dict[str, float] to Dict[str, Union[float, str]]
+            # Convert dict[str, float] to dict[str, float | str]
             results[name] = dict(benchmark_stats.items())
         except Exception as e:
             results[name] = {"error": str(e)}

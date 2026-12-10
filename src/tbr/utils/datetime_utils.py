@@ -27,8 +27,6 @@ Examples
 >>> print(sorted_data.head())
 """
 
-from typing import Union
-
 import pandas as pd
 
 from .validation import validate_time_column_type
@@ -157,8 +155,8 @@ def process_time_column(
 
 def create_time_range_mask(
     time_series: pd.Series,
-    start: Union[pd.Timestamp, int, float],
-    end: Union[pd.Timestamp, int, float],
+    start: pd.Timestamp | int | float,
+    end: pd.Timestamp | int | float,
     inclusive_end: bool = False,
 ) -> pd.Series:
     """
@@ -171,9 +169,9 @@ def create_time_range_mask(
     ----------
     time_series : pd.Series
         Time series to create mask for
-    start : Union[pd.Timestamp, int, float]
+    start : pd.Timestamp | int | float
         Start of time range (inclusive)
-    end : Union[pd.Timestamp, int, float]
+    end : pd.Timestamp | int | float
         End of time range
     inclusive_end : bool, default False
         Whether to include the end boundary in the range

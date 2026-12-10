@@ -88,7 +88,7 @@ indexed by the time column values (datetime64[ns], int64, or float64).
 """
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Union, cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -100,7 +100,7 @@ _PICKLE_VERSION = 1
 
 def _validate_pickle_state_version(
     state: Any, object_name: str, recreate_target: str
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Validate and remove the version marker from pickle state."""
     if not isinstance(state, dict):
         raise ValueError(
@@ -255,10 +255,10 @@ class TBRPredictionResult:
 
     predictions: pd.DataFrame
     n_predictions: int
-    model_params: Dict[str, Union[float, int]]
+    model_params: dict[str, float | int]
     control_values: np.ndarray
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """
         Convert result to dictionary format.
 
@@ -473,7 +473,7 @@ class TBRSummaryResult:
     cov_alpha_beta: float
     degrees_freedom: int
 
-    def to_dict(self) -> Dict[str, Union[float, int]]:
+    def to_dict(self) -> dict[str, float | int]:
         """
         Convert result to dictionary format.
 
@@ -727,7 +727,7 @@ class TBRSubintervalResult:
     end_position: int
     n_observations: int
 
-    def __getstate__(self) -> Dict[str, Union[float, int]]:
+    def __getstate__(self) -> dict[str, float | int]:
         """Return explicitly versioned state for same-version pickle round trips."""
         if type(self) is not TBRSubintervalResult:
             raise ValueError(
@@ -755,7 +755,7 @@ class TBRSubintervalResult:
         for name in expected_fields:
             object.__setattr__(self, name, canonical_state[name])
 
-    def to_dict(self) -> Dict[str, Union[float, int]]:
+    def to_dict(self) -> dict[str, float | int]:
         """
         Convert result to dictionary format.
 
@@ -1019,8 +1019,8 @@ class TBRResults:
         time_col: str,
         control_col: str,
         test_col: str,
-        model_params: Dict[str, Union[float, int]],
-        periods: Dict[str, pd.DataFrame],
+        model_params: dict[str, float | int],
+        periods: dict[str, pd.DataFrame],
         level: float,
         threshold: float,
     ):
@@ -1042,7 +1042,7 @@ class TBRResults:
         # Compute all results during initialization
         self._compute_results()
 
-    def __getstate__(self) -> Dict[str, Any]:
+    def __getstate__(self) -> dict[str, Any]:
         """Return explicitly versioned state for same-version pickle round trips."""
         if type(self) is not TBRResults:
             raise ValueError(
@@ -1541,7 +1541,7 @@ class TBRResults:
         return float(self._model_params["sigma"])
 
     @property
-    def model_params(self) -> Dict[str, Union[float, int]]:
+    def model_params(self) -> dict[str, float | int]:
         """
         Complete dictionary of regression model parameters.
 
@@ -1761,7 +1761,7 @@ class TBRResults:
         """
         return self._internal_df.copy()
 
-    def conf_int(self, level: Optional[float] = None) -> pd.DataFrame:
+    def conf_int(self, level: float | None = None) -> pd.DataFrame:
         """
         Get credible interval bounds for final estimate.
 

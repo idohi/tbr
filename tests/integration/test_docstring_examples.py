@@ -29,7 +29,6 @@ import textwrap
 import traceback
 import warnings
 from contextlib import redirect_stdout
-from typing import Dict, List, Optional
 
 import numpy as np
 import pytest
@@ -53,10 +52,10 @@ def _iter_modules():
         yield importlib.import_module(info.name)
 
 
-def _collect_doctests() -> List[doctest.DocTest]:
+def _collect_doctests() -> list[doctest.DocTest]:
     """Return every docstring in the package that contains at least one example."""
     finder = doctest.DocTestFinder(exclude_empty=True)
-    collected: Dict[str, doctest.DocTest] = {}
+    collected: dict[str, doctest.DocTest] = {}
     for module in _iter_modules():
         for test in finder.find(module):
             if test.examples:
@@ -64,7 +63,7 @@ def _collect_doctests() -> List[doctest.DocTest]:
     return [collected[name] for name in sorted(collected)]
 
 
-def _expected_exception(want: str) -> Optional[str]:
+def _expected_exception(want: str) -> str | None:
     """Return the exception line an example expects, or None if it expects no raise.
 
     The return value is the final ``<ExceptionType>: <message>`` line of the

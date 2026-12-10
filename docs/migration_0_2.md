@@ -76,12 +76,12 @@ compute_interval_estimate_and_ci(
     start_position: int,
     end_position: int,
     ci_level: float,
-) -> Dict[str, float]
+) -> dict[str, float]
 
 TBRAnalysis.analyze_subinterval(
     start_position: int,
     end_position: int,
-    ci_level: Optional[float] = None,
+    ci_level: float | None = None,
 ) -> TBRSubintervalResult
 ```
 

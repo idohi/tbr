@@ -14,8 +14,6 @@ Most validation errors use built-in exceptions (ValueError, TypeError)
 as these provide appropriate semantics for parameter and data validation.
 """
 
-from typing import Optional
-
 
 class TBRError(Exception):
     """
@@ -75,8 +73,8 @@ class ConvergenceError(TBRError, RuntimeError):
     def __init__(
         self,
         message: str,
-        iterations: Optional[int] = None,
-        tolerance: Optional[float] = None,
+        iterations: int | None = None,
+        tolerance: float | None = None,
     ) -> None:
         super().__init__(message)
         self.iterations = iterations
@@ -151,8 +149,8 @@ class InsufficientDataError(TBRError, ValueError):
     def __init__(
         self,
         message: str,
-        required: Optional[int] = None,
-        available: Optional[int] = None,
+        required: int | None = None,
+        available: int | None = None,
     ) -> None:
         super().__init__(message)
         self.required = required

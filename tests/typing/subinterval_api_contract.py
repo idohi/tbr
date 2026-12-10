@@ -1,7 +1,5 @@
 """Consumer-style typing contract for the canonical subinterval API."""
 
-from typing import Dict, List, Tuple
-
 import pandas as pd
 
 import tbr
@@ -21,7 +19,7 @@ def canonical_subinterval_consumer(
     model: TBRAnalysis,
 ) -> None:
     """Type-check canonical keyword calls and result fields."""
-    interval: Dict[str, float]
+    interval: dict[str, float]
     interval = tbr.compute_interval_estimate_and_ci(
         tbr_df=tbr_df,
         tbr_summary=tbr_summary,
@@ -72,8 +70,8 @@ def canonical_subinterval_consumer(
         ci_level=0.80,
     )
 
-    intervals: List[Tuple[int, int]] = [(1, 2)]
-    batch: List[Dict[str, float]] = analysis.analyze_multiple_subintervals(
+    intervals: list[tuple[int, int]] = [(1, 2)]
+    batch: list[dict[str, float]] = analysis.analyze_multiple_subintervals(
         tbr_df=tbr_df,
         tbr_summary=tbr_summary,
         intervals=intervals,
@@ -111,7 +109,7 @@ def canonical_subinterval_consumer(
         n_observations=2,
     )
 
-    canonical_values: Tuple[int, int, int] = (
+    canonical_values: tuple[int, int, int] = (
         result.start_position,
         result.end_position,
         constructed.n_observations,

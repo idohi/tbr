@@ -414,8 +414,9 @@ class TestPerformanceMonitor:
         mock_process_class.return_value = mock_process
 
         # Mock system-wide functions
-        with patch("psutil.cpu_percent", return_value=30.0), patch(
-            "psutil.virtual_memory", return_value=Mock(percent=60.0)
+        with (
+            patch("psutil.cpu_percent", return_value=30.0),
+            patch("psutil.virtual_memory", return_value=Mock(percent=60.0)),
         ):
             monitor = PerformanceMonitor()
 
@@ -438,8 +439,9 @@ class TestPerformanceMonitor:
         mock_process.memory_percent.return_value = 25.0
         mock_process_class.return_value = mock_process
 
-        with patch("psutil.cpu_percent", return_value=30.0), patch(
-            "psutil.virtual_memory", return_value=Mock(percent=60.0)
+        with (
+            patch("psutil.cpu_percent", return_value=30.0),
+            patch("psutil.virtual_memory", return_value=Mock(percent=60.0)),
         ):
             monitor = PerformanceMonitor()
             monitor.start_monitoring()

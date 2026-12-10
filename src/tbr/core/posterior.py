@@ -55,7 +55,6 @@ See individual function documentation for detailed usage and examples.
 """
 
 import math
-from typing import Dict, List, Union
 
 import numpy as np
 
@@ -170,7 +169,7 @@ def perform_threshold_sensitivity_analysis(
     standard_error: float,
     degrees_freedom: int,
     thresholds: np.ndarray,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """
     Perform sensitivity analysis across multiple threshold values.
 
@@ -192,7 +191,7 @@ def perform_threshold_sensitivity_analysis(
 
     Returns
     -------
-    Dict[str, np.ndarray]
+    dict[str, np.ndarray]
         Dictionary containing:
         - 'thresholds': Input threshold values
         - 'probabilities': Posterior probabilities for each threshold
@@ -292,7 +291,7 @@ def calculate_incremental_posterior_probabilities(
     standard_errors: np.ndarray,
     degrees_freedom: int,
     threshold: float = 0.0,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """
     Calculate incremental posterior probabilities for time-series analysis.
 
@@ -314,7 +313,7 @@ def calculate_incremental_posterior_probabilities(
 
     Returns
     -------
-    Dict[str, np.ndarray]
+    dict[str, np.ndarray]
         Dictionary containing:
         - 'position': One-based positions (1, 2, 3, ...)
         - 'estimates': Cumulative estimates
@@ -428,8 +427,8 @@ def calculate_incremental_posterior_probabilities(
 
 
 def compare_posterior_probabilities(
-    scenarios: List[Dict[str, float]], threshold: float = 0.0
-) -> Dict[str, Union[List[str], List[float], List[int]]]:
+    scenarios: list[dict[str, float]], threshold: float = 0.0
+) -> dict[str, list[str] | list[float] | list[int]]:
     """
     Compare posterior probabilities across multiple scenarios.
 
@@ -439,7 +438,7 @@ def compare_posterior_probabilities(
 
     Parameters
     ----------
-    scenarios : List[Dict[str, float]]
+    scenarios : list[dict[str, float]]
         List of scenario dictionaries, each containing:
         - 'estimate': Point estimate
         - 'standard_error': Standard error
@@ -450,7 +449,7 @@ def compare_posterior_probabilities(
 
     Returns
     -------
-    Dict[str, Union[List[str], List[float], List[int]]]
+    dict[str, list[str] | list[float] | list[int]]
         Dictionary containing:
         - 'scenario_names': Names or indices of scenarios
         - 'probabilities': Posterior probabilities for each scenario

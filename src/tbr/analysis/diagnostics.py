@@ -68,7 +68,8 @@ Performance assessment:
 >>> print(f"Heuristic efficiency score: {performance['efficiency_score']:.2f}")
 """
 
-from typing import Any, Dict, List, Mapping, Optional, TypedDict, Union, cast
+from collections.abc import Mapping
+from typing import Any, TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -147,7 +148,7 @@ class TBRResidualAnalysis(TypedDict):
         alignment as ``residuals``.
     studentized_residuals : np.ndarray
         Dimensionless leverage-adjusted residuals with the same row alignment.
-    outliers : List[int]
+    outliers : list[int]
         Zero-based positions whose absolute studentized residual exceeds
         ``outlier_threshold``.
     outlier_threshold : float
@@ -165,7 +166,7 @@ class TBRResidualAnalysis(TypedDict):
     residuals: np.ndarray
     standardized_residuals: np.ndarray
     studentized_residuals: np.ndarray
-    outliers: List[int]
+    outliers: list[int]
     outlier_threshold: float
     outlier_percentage: float
     residual_stats: TBRResidualStatistics
@@ -178,7 +179,7 @@ class TBRDiagnosticReport(TypedDict):
     Typed result returned by :func:`create_tbr_diagnostic_report`.
 
     All keys declared below are required. The ``detailed_results`` key is
-    always present; its value is either a diagnostic ``Dict`` or ``None``.
+    always present; its value is either a diagnostic ``dict`` or ``None``.
 
     Attributes
     ----------
@@ -188,11 +189,11 @@ class TBRDiagnosticReport(TypedDict):
         Whether model validation emitted no warnings; not proof of validity.
     warnings_count : int
         Number of model-validation warning strings.
-    key_findings : List[str]
+    key_findings : list[str]
         Available fit, assumption-status, MAPE, and coverage observations.
-    recommendations : List[str]
+    recommendations : list[str]
         Heuristic follow-up suggestions.
-    detailed_results : Optional[Dict[str, Any]]
+    detailed_results : dict[str, Any] | None
         Complete diagnostic workflow mapping when requested; otherwise
         ``None``.
     report_timestamp : str
@@ -202,9 +203,9 @@ class TBRDiagnosticReport(TypedDict):
     executive_summary: str
     overall_validity: bool
     warnings_count: int
-    key_findings: List[str]
-    recommendations: List[str]
-    detailed_results: Optional[Dict[str, Any]]
+    key_findings: list[str]
+    recommendations: list[str]
+    detailed_results: dict[str, Any] | None
     report_timestamp: str
 
 
@@ -222,9 +223,9 @@ def _validate_goodness_of_fit_metrics(
 def validate_tbr_model(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    learning_data: Optional[pd.DataFrame] = None,
+    learning_data: pd.DataFrame | None = None,
     alpha: float = 0.05,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     r"""
     Aggregate TBR model-fit, assumption, residual, and prediction diagnostics.
 
@@ -254,7 +255,7 @@ def validate_tbr_model(
 
     Returns
     -------
-    Dict[str, Any]
+    dict[str, Any]
         Diagnostic mapping. See Notes for the stable top-level and nested
         schemas.
 
@@ -274,9 +275,9 @@ def validate_tbr_model(
     ``overall_validity`` : bool
         Whether the function emitted no warnings. This is a heuristic
         aggregate, not formal proof of model validity.
-    ``warnings`` : List[str]
+    ``warnings`` : list[str]
         Assumption, fit, outlier, coverage, or calculation warnings.
-    ``assumption_tests`` : Dict[str, Union[bool, float, str]]
+    ``assumption_tests`` : dict[str, bool | float | str]
         On success, contains the following nested keys.
 
         ``linearity_valid`` : bool
@@ -297,7 +298,7 @@ def validate_tbr_model(
         ``error`` : str
             Sole nested key when an expected calculation failure is caught;
             absent on success.
-    ``goodness_of_fit`` : Dict[str, float]
+    ``goodness_of_fit`` : dict[str, float]
         On success, contains the following nested keys.
 
         ``r_squared`` : float
@@ -315,7 +316,7 @@ def validate_tbr_model(
         ``error`` : str
             Sole nested key when an expected calculation failure is caught;
             absent on success.
-    ``residual_analysis`` : Dict[str, Any]
+    ``residual_analysis`` : dict[str, Any]
         On success, contains the following nested keys.
 
         ``residuals`` : np.ndarray
@@ -325,7 +326,7 @@ def validate_tbr_model(
         ``studentized_residuals`` : np.ndarray
             Dimensionless residuals adjusted for fitted ``sigma`` and
             leverage.
-        ``outliers`` : List[int]
+        ``outliers`` : list[int]
             Zero-based positions with absolute studentized residual above
             2.5.
         ``outlier_threshold`` : float
@@ -335,7 +336,7 @@ def validate_tbr_model(
         ``error`` : str
             Sole nested key when an expected calculation failure is caught;
             absent on success.
-    ``prediction_quality`` : Dict[str, Any]
+    ``prediction_quality`` : dict[str, Any]
         With test rows, contains the following nested keys.
 
         ``mae`` : numpy.float64
@@ -498,7 +499,7 @@ def validate_tbr_model(
         assumption_tests = {"error": str(e)}
 
     # 2. Goodness of Fit Analysis
-    goodness_of_fit: Dict[str, Any]
+    goodness_of_fit: dict[str, Any]
     try:
         goodness_of_fit = dict(
             _validate_goodness_of_fit_metrics(
@@ -605,9 +606,9 @@ def validate_tbr_model(
 def diagnose_tbr_analysis(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    learning_data: Optional[pd.DataFrame] = None,
+    learning_data: pd.DataFrame | None = None,
     include_performance: bool = True,
-) -> Dict[str, Union[Dict, List, float, Any]]:
+) -> dict[str, dict | list | float | Any]:
     """
     Run the end-to-end TBR diagnostic workflow.
 
@@ -631,7 +632,7 @@ def diagnose_tbr_analysis(
 
     Returns
     -------
-    Dict[str, Union[Dict, List]]
+    dict[str, dict | list]
         Diagnostic workflow mapping. See Notes for the stable top-level and
         nested schemas.
 
@@ -647,7 +648,7 @@ def diagnose_tbr_analysis(
     -----
     The returned mapping has these stable keys:
 
-    ``model_validation`` : Dict[str, Any]
+    ``model_validation`` : dict[str, Any]
         Always contains ``overall_validity``, ``warnings``,
         ``assumption_tests``, ``goodness_of_fit``, ``residual_analysis``, and
         ``prediction_quality``.
@@ -678,13 +679,13 @@ def diagnose_tbr_analysis(
             ``prediction_interval_coverage``, and ``n_predictions``. With no
             test rows or after a caught calculation failure, it is
             ``{"error": str}``.
-    ``diagnostic_summary`` : Dict[str, Any]
+    ``diagnostic_summary`` : dict[str, Any]
         On success, contains the following nested keys.
 
-        ``goodness_of_fit`` : Dict[str, float]
+        ``goodness_of_fit`` : dict[str, float]
             Contains ``r_squared``, ``adj_r_squared``, ``f_statistic``,
             ``f_p_value``, ``mse``, and ``rmse``.
-        ``information_criteria`` : Dict[str, float]
+        ``information_criteria`` : dict[str, float]
             Contains the following nested keys.
 
             ``aic`` : float
@@ -693,7 +694,7 @@ def diagnose_tbr_analysis(
                 Bayesian information criterion.
             ``log_likelihood`` : float
                 Gaussian model log-likelihood.
-        ``normality_test`` : Dict[str, Union[float, bool, str]]
+        ``normality_test`` : dict[str, float | bool | str]
             Contains the following nested keys.
 
             ``statistic`` : float
@@ -704,7 +705,7 @@ def diagnose_tbr_analysis(
                 Whether ``p_value > 0.05``.
             ``test_name`` : str
                 ``"Shapiro-Wilk"``.
-        ``homoscedasticity_test`` : Dict[str, Union[float, bool, str]]
+        ``homoscedasticity_test`` : dict[str, float | bool | str]
             Contains the following nested keys.
 
             ``statistic`` : float
@@ -715,7 +716,7 @@ def diagnose_tbr_analysis(
                 Whether ``p_value > 0.05``.
             ``test_name`` : str
                 ``"Breusch-Pagan"``.
-        ``independence_test`` : Dict[str, Union[float, bool, str]]
+        ``independence_test`` : dict[str, float | bool | str]
             Contains the following nested keys.
 
             ``statistic`` : float
@@ -728,13 +729,13 @@ def diagnose_tbr_analysis(
                 ``"Durbin-Watson"``.
         ``overall_validity`` : bool
             Whether this component emitted no assumption warnings.
-        ``warnings`` : List[str]
+        ``warnings`` : list[str]
             Assumption-warning messages.
         ``error`` : str
             After a caught calculation failure, the entire mapping contains
             only ``error``, ``overall_validity=False``, and one-element
             ``warnings``.
-    ``performance_metrics`` : Dict[str, Any]
+    ``performance_metrics`` : dict[str, Any]
         When ``include_performance=True``, contains ``data_metrics``,
         ``prediction_metrics``, ``model_complexity``, ``efficiency_score``,
         and ``performance_summary``. It is an empty mapping when
@@ -758,7 +759,7 @@ def diagnose_tbr_analysis(
         ``performance_summary``
             Contains the package-specific ``data_quality``,
             ``prediction_quality``, and ``overall_performance`` labels.
-    ``recommendations`` : List[str]
+    ``recommendations`` : list[str]
         Heuristic follow-up suggestions derived from validation and
         performance thresholds; these are not formal inferential results.
 
@@ -831,7 +832,7 @@ def diagnose_tbr_analysis(
         "degrees_freedom": int(summary_row["t_dist_df"]),
     }
 
-    diagnostic_summary: Dict[str, Any]
+    diagnostic_summary: dict[str, Any]
     try:
         diagnostic_summary = dict(
             create_diagnostic_summary(learning_data, model_params, "x", "y")
@@ -864,9 +865,9 @@ def diagnose_tbr_analysis(
 def check_tbr_assumptions(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    learning_data: Optional[pd.DataFrame] = None,
+    learning_data: pd.DataFrame | None = None,
     alpha: float = 0.05,
-) -> Dict[str, Union[bool, float, str]]:
+) -> dict[str, bool | float | str]:
     """
     Compute regression-assumption diagnostic statuses for a TBR model.
 
@@ -893,7 +894,7 @@ def check_tbr_assumptions(
 
     Returns
     -------
-    Dict[str, Union[bool, float, str]]
+    dict[str, bool | float | str]
         Assumption-status mapping. See Notes for the stable schema.
 
     Raises
@@ -991,7 +992,7 @@ def check_tbr_assumptions(
 def analyze_tbr_residuals(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    learning_data: Optional[pd.DataFrame] = None,
+    learning_data: pd.DataFrame | None = None,
 ) -> TBRResidualAnalysis:
     r"""
     TBR-specific residual analysis and outlier detection.
@@ -1041,7 +1042,7 @@ def analyze_tbr_residuals(
     ``studentized_residuals`` : np.ndarray
         Dimensionless values :math:`e_i/(\sigma\sqrt{1-h_{ii}})`, with the
         leverage denominator floored internally.
-    ``outliers`` : List[int]
+    ``outliers`` : list[int]
         Zero-based positions where absolute studentized residual exceeds
         2.5.
     ``outlier_threshold`` : float
@@ -1165,7 +1166,7 @@ def analyze_tbr_residuals(
 def assess_tbr_performance(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-) -> Dict[str, Union[float, int, Dict]]:
+) -> dict[str, float | int | dict]:
     """
     Assess prediction quality and data sufficiency for TBR analysis.
 
@@ -1184,7 +1185,7 @@ def assess_tbr_performance(
 
     Returns
     -------
-    Dict[str, Union[float, int, Dict]]
+    dict[str, float | int | dict]
         Performance-assessment mapping. See Notes for the stable top-level and
         nested schemas.
 
@@ -1199,7 +1200,7 @@ def assess_tbr_performance(
     -----
     The returned mapping has these stable top-level and nested keys:
 
-    ``data_metrics`` : Dict[str, Union[int, float]]
+    ``data_metrics`` : dict[str, int | float]
         Contains the following nested keys.
 
         ``total_observations`` : int
@@ -1211,7 +1212,7 @@ def assess_tbr_performance(
         ``learning_test_ratio`` : float
             Dimensionless learning count divided by
             ``max(test count, 1)``.
-    ``prediction_metrics`` : Dict[str, float]
+    ``prediction_metrics`` : dict[str, float]
         With test rows, contains the following nested keys; it is empty
         with no test rows.
 
@@ -1230,7 +1231,7 @@ def assess_tbr_performance(
             response units.
         ``interval_coverage`` : float
             Dimensionless proportion inside ``pred ± 1.96 * predsd``.
-    ``model_complexity`` : Dict[str, Union[int, float]]
+    ``model_complexity`` : dict[str, int | float]
         Contains the following nested keys.
 
         ``degrees_freedom`` : int
@@ -1246,7 +1247,7 @@ def assess_tbr_performance(
         ``max(0, 1 - 2 * abs(interval_coverage - 0.95))``, and
         ``min(1, learning_observations/50)``. It is ``0.0`` when no
         component is available. This dimensionless score is in ``[0, 1]``.
-    ``performance_summary`` : Dict[str, str]
+    ``performance_summary`` : dict[str, str]
         Contains the following package-specific heuristic labels.
 
         ``data_quality`` : str
@@ -1406,7 +1407,7 @@ def assess_tbr_performance(
 def create_tbr_diagnostic_report(
     tbr_df: pd.DataFrame,
     tbr_summary: pd.DataFrame,
-    learning_data: Optional[pd.DataFrame] = None,
+    learning_data: pd.DataFrame | None = None,
     include_detailed_analysis: bool = True,
 ) -> TBRDiagnosticReport:
     """
@@ -1453,18 +1454,18 @@ def create_tbr_diagnostic_report(
         The warning-count heuristic from ``model_validation``.
     ``warnings_count`` : int
         Number of strings in ``model_validation["warnings"]``.
-    ``key_findings`` : List[str]
+    ``key_findings`` : list[str]
         Available :math:`R^2`, assumption-status, MAPE, and fixed-band
         coverage observations formatted as text.
-    ``recommendations`` : List[str]
+    ``recommendations`` : list[str]
         Heuristic suggestions returned by
         :func:`diagnose_tbr_analysis`.
-    ``detailed_results`` : Dict[str, Any] or None
-        This key is always present. When requested, its ``Dict`` value contains
+    ``detailed_results`` : dict[str, Any] or None
+        This key is always present. When requested, its ``dict`` value contains
         ``model_validation``, ``diagnostic_summary``, ``performance_metrics``,
         and ``recommendations``; otherwise its value is ``None``.
 
-        ``model_validation`` : Dict[str, Any]
+        ``model_validation`` : dict[str, Any]
             Always contains ``overall_validity``, ``warnings``,
             ``assumption_tests``, ``goodness_of_fit``, ``residual_analysis``,
             and ``prediction_quality``.
@@ -1493,7 +1494,7 @@ def create_tbr_diagnostic_report(
                 ``prediction_interval_coverage``, and ``n_predictions``. With
                 no test rows or after a caught calculation failure, it is
                 ``{"error": str}``.
-        ``diagnostic_summary`` : Dict[str, Any]
+        ``diagnostic_summary`` : dict[str, Any]
             On success contains ``goodness_of_fit``,
             ``information_criteria``, ``normality_test``,
             ``homoscedasticity_test``, ``independence_test``,
@@ -1520,7 +1521,7 @@ def create_tbr_diagnostic_report(
             After a caught calculation failure, the entire mapping contains
             only ``error``, ``overall_validity=False``, and one-element
             ``warnings``.
-        ``performance_metrics`` : Dict[str, Any]
+        ``performance_metrics`` : dict[str, Any]
             Contains ``data_metrics``, ``prediction_metrics``,
             ``model_complexity``, ``efficiency_score``, and
             ``performance_summary``.
@@ -1539,7 +1540,7 @@ def create_tbr_diagnostic_report(
             ``degrees_freedom``, ``sigma``, and ``r_squared_proxy``.
             ``performance_summary`` contains ``data_quality``,
             ``prediction_quality``, and ``overall_performance``.
-        ``recommendations`` : List[str]
+        ``recommendations`` : list[str]
             Same recommendation list exposed at the report top level.
 
     ``report_timestamp`` : str
@@ -1667,7 +1668,7 @@ def create_tbr_diagnostic_report(
             )
 
     # Compile report
-    recommendations = cast(List[str], diagnostics["recommendations"])
+    recommendations = cast(list[str], diagnostics["recommendations"])
     report: TBRDiagnosticReport = {
         "executive_summary": executive_summary,
         "overall_validity": model_valid,
@@ -1682,9 +1683,9 @@ def create_tbr_diagnostic_report(
 
 
 def _generate_diagnostic_recommendations(
-    model_validation: Dict,
-    performance_metrics: Dict,
-) -> List[str]:
+    model_validation: dict,
+    performance_metrics: dict,
+) -> list[str]:
     """
     Generate actionable recommendations based on diagnostic results.
 
@@ -1693,16 +1694,16 @@ def _generate_diagnostic_recommendations(
 
     Parameters
     ----------
-    model_validation : Dict
+    model_validation : dict
         Results from validate_tbr_model()
-    diagnostic_summary : Dict
+    diagnostic_summary : dict
         Results from create_diagnostic_summary()
-    performance_metrics : Dict
+    performance_metrics : dict
         Results from assess_tbr_performance()
 
     Returns
     -------
-    List[str]
+    list[str]
         List of actionable recommendations
     """
     recommendations = []

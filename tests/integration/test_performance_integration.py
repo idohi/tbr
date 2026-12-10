@@ -484,8 +484,9 @@ class TestPerformanceOptimizationIntegration:
         mock_process.memory_percent.return_value = 30.0
         mock_process_class.return_value = mock_process
 
-        with patch("psutil.cpu_percent", return_value=25.0), patch(
-            "psutil.virtual_memory", return_value=Mock(percent=65.0)
+        with (
+            patch("psutil.cpu_percent", return_value=25.0),
+            patch("psutil.virtual_memory", return_value=Mock(percent=65.0)),
         ):
             analyzer = TBRPerformanceAnalyzer()
 

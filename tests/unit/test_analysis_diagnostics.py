@@ -6,7 +6,7 @@ ensuring all diagnostic functions work correctly with TBR DataFrames and provide
 accurate model validation, assumption checking, and performance assessment.
 """
 
-from typing import Any, Dict, List, Optional, get_type_hints
+from typing import Any, get_type_hints
 from unittest.mock import patch
 
 import numpy as np
@@ -1356,13 +1356,13 @@ class TestComprehensiveCoverageScenarios:
 
         # Test expected prediction quality error handling. Keep earlier diagnostic
         # stages mocked so this broad NumPy patch targets prediction quality only.
-        with patch(
-            "tbr.analysis.diagnostics.validate_model_assumptions"
-        ) as mock_assumptions, patch(
-            "tbr.analysis.diagnostics.calculate_goodness_of_fit"
-        ) as mock_gof, patch(
-            "numpy.mean"
-        ) as mock_mean:
+        with (
+            patch(
+                "tbr.analysis.diagnostics.validate_model_assumptions"
+            ) as mock_assumptions,
+            patch("tbr.analysis.diagnostics.calculate_goodness_of_fit") as mock_gof,
+            patch("numpy.mean") as mock_mean,
+        ):
             mock_assumptions.return_value = {
                 "normality_valid": True,
                 "homoscedasticity_valid": True,
@@ -1391,13 +1391,13 @@ class TestComprehensiveCoverageScenarios:
         """Unexpected prediction quality errors should not be swallowed."""
         tbr_df, tbr_summary = poor_coverage_data
 
-        with patch(
-            "tbr.analysis.diagnostics.validate_model_assumptions"
-        ) as mock_assumptions, patch(
-            "tbr.analysis.diagnostics.calculate_goodness_of_fit"
-        ) as mock_gof, patch(
-            "numpy.mean"
-        ) as mock_mean:
+        with (
+            patch(
+                "tbr.analysis.diagnostics.validate_model_assumptions"
+            ) as mock_assumptions,
+            patch("tbr.analysis.diagnostics.calculate_goodness_of_fit") as mock_gof,
+            patch("numpy.mean") as mock_mean,
+        ):
             mock_assumptions.return_value = {
                 "normality_valid": True,
                 "homoscedasticity_valid": True,
@@ -2440,7 +2440,7 @@ class TestIntegrationAndEdgeCases:
             "residuals": np.ndarray,
             "standardized_residuals": np.ndarray,
             "studentized_residuals": np.ndarray,
-            "outliers": List[int],
+            "outliers": list[int],
             "outlier_threshold": float,
             "outlier_percentage": float,
             "residual_stats": statistics_type,
@@ -2467,9 +2467,9 @@ class TestIntegrationAndEdgeCases:
             "executive_summary": str,
             "overall_validity": bool,
             "warnings_count": int,
-            "key_findings": List[str],
-            "recommendations": List[str],
-            "detailed_results": Optional[Dict[str, Any]],
+            "key_findings": list[str],
+            "recommendations": list[str],
+            "detailed_results": dict[str, Any] | None,
             "report_timestamp": str,
         }
         assert (

@@ -60,7 +60,7 @@ dev = [
     "matplotlib>=3.7.0",
     "black==24.8.0",
     "isort>=5.12.0",
-    "ruff>=0.1.0",
+    "ruff==0.16.0",
     "mypy==1.16.1",
     "types-psutil==7.2.2.20260906",
     "pre-commit>=3.0.0",
@@ -99,7 +99,7 @@ tbr = ["py.typed"]
 # Black configuration
 [tool.black]
 line-length = 88
-target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+target-version = ['py311', 'py312']
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -112,7 +112,6 @@ extend-exclude = '''
   | \.venv
   | build
   | dist
-  | tests       # Exclude tests directory
 )/
 '''
 
@@ -125,7 +124,7 @@ known_first_party = ["tbr"]
 
 # Ruff configuration
 [tool.ruff]
-target-version = "py38"
+target-version = "py311"
 line-length = 88
 
 [tool.ruff.lint]
