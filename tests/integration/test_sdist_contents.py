@@ -30,9 +30,40 @@ UNTRACKED_FILES = (
     "docs/auto_examples/untracked_example.py",
     "docs/untracked_note.md",
     "examples/untracked_example.py",
+    "ai_helper_notes/untracked_note.md",
+    "tests/__pycache__/untracked_module.cpython-312.pyc",
+    ".pytest_cache/untracked_state",
+    ".mypy_cache/untracked_state",
+    ".tox/untracked_state",
+    "docs/.DS_Store",
+    "htmlcov/untracked_report.html",
+    "build/lib/untracked_module.py",
+    "dist/untracked_archive.tar.gz",
 )
 GENERATED_METADATA_PREFIXES = ("PKG-INFO", "setup.cfg", "src/tbr.egg-info/")
 REQUIRED_TOP_LEVEL_FILES = {"LICENSE", "README.md", "pyproject.toml"}
+# Tracked by git, but only useful to people who work on the repository.
+DEVELOPMENT_ONLY_FILES = {
+    ".gitattributes",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    ".python-version",
+    ".readthedocs.yaml",
+    "Makefile",
+    "tox.ini",
+}
+DEVELOPMENT_ONLY_DIRECTORIES = (".github/", "scripts/")
+LOCAL_ARTIFACT_DIRECTORIES = {
+    ".mypy_cache",
+    ".pytest_cache",
+    ".tox",
+    "__pycache__",
+    "ai_helper_notes",
+    "build",
+    "dist",
+    "htmlcov",
+}
+MANIFEST_WARNING = re.compile(r"no previously-included (?:files|directories)")
 WHEEL_LICENSE_PATH = re.compile(r"[^/]+\.dist-info/licenses/LICENSE")
 LICENSE_TABLE_DEPRECATION = "`project.license` as a TOML table is deprecated"
 
@@ -189,6 +220,63 @@ def test_sdist_contains_tracked_sources_documentation_and_examples(
     missing = sorted(expected - packaged)
 
     assert not missing, "\n".join(missing)
+
+
+def test_sdist_contains_the_tests_and_the_changelog(
+    built_distributions: BuiltDistributions,
+) -> None:
+    """Ship the tests and the changelog, so the sdist can verify itself."""
+    tracked, packaged = built_distributions.tracked, built_distributions.packaged
+    expected = {"CHANGELOG.md"} | {
+        path for path in tracked if path.startswith("tests/")
+    }
+
+    missing = sorted(expected - packaged)
+
+    assert not missing, "\n".join(missing)
+
+
+def test_sdist_leaves_out_repository_maintenance_files(
+    built_distributions: BuiltDistributions,
+) -> None:
+    """Keep out continuous integration, editor, hosting and tool configuration."""
+    unexpected = sorted(
+        path
+        for path in built_distributions.packaged
+        if path in DEVELOPMENT_ONLY_FILES
+        or path.startswith(DEVELOPMENT_ONLY_DIRECTORIES)
+    )
+
+    assert not unexpected, "\n".join(unexpected)
+
+
+def test_sdist_leaves_out_caches_notes_and_build_output(
+    built_distributions: BuiltDistributions,
+) -> None:
+    """Keep local caches, notes and build output out of the sdist."""
+    unexpected = sorted(
+        path
+        for path in built_distributions.packaged
+        if LOCAL_ARTIFACT_DIRECTORIES.intersection(path.split("/")[:-1])
+        or path.endswith((".pyc", ".pyo", ".DS_Store"))
+    )
+
+    assert not unexpected, "\n".join(unexpected)
+
+
+def test_build_output_has_no_manifest_warnings(
+    built_distributions: BuiltDistributions,
+) -> None:
+    """Build without ``MANIFEST.in`` rules that match no file."""
+    warnings = sorted(
+        {
+            line.strip()
+            for line in built_distributions.build_output.splitlines()
+            if MANIFEST_WARNING.search(line)
+        }
+    )
+
+    assert not warnings, "\n".join(warnings)
 
 
 def test_metadata_declares_the_bsd_3_clause_license_expression(

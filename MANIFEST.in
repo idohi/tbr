@@ -8,33 +8,7 @@ include LICENSE
 # Include package metadata
 include src/tbr/py.typed
 
-# Documentation sources and examples are included because they are tracked
-# by git (via setuptools_scm). Pattern-based includes would also package
-# untracked local files such as generated Sphinx output.
-
-# Exclude all development and build artifacts
-exclude .gitignore
-exclude .pre-commit-config.yaml
-exclude Makefile
-exclude tox.ini
-exclude coverage.xml
-exclude CHANGELOG.md
-recursive-exclude * __pycache__
-recursive-exclude * *.py[co]
-recursive-exclude * *.pyo
-recursive-exclude * .DS_Store
-recursive-exclude * .pytest_cache
-recursive-exclude * .mypy_cache
-recursive-exclude * .coverage
-recursive-exclude * .tox
-recursive-exclude * htmlcov
-recursive-exclude * *.egg-info
-recursive-exclude * build
-recursive-exclude * dist
-
-# Exclude development-only directories
-recursive-exclude ai_helper_notes *
-recursive-exclude references *
-recursive-exclude scripts *
-recursive-exclude notebooks *
-recursive-exclude tests *
+# The sdist lists every file tracked by git (via setuptools_scm), so tests,
+# documentation sources and examples need no rule here. Files that must stay
+# out are listed in .gitattributes with export-ignore; exclude rules in this
+# file would warn during the wheel build from the sdist.
