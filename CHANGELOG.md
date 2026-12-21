@@ -51,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `typing.Optional`. Numerical results and calling behavior are unchanged;
   code that compares annotation objects at runtime (for example through
   `inspect.signature`) sees the new forms.
+- The source distribution (sdist) now includes the test suite and the
+  changelog, and no longer includes repository-maintenance files such as the CI
+  workflows. The installed package is unchanged.
 
 ### Fixed
 - Default Tox Python test environments now install the declared `examples`

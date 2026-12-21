@@ -1,0 +1,11 @@
+# Keep repository-maintenance files out of the sdist (setuptools_scm follows
+# export-ignore) and out of git archive and GitHub source archives.
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.pre-commit-config.yaml export-ignore
+/.python-version export-ignore
+/.readthedocs.yaml export-ignore
+/Makefile export-ignore
+/scripts export-ignore
+/tox.ini export-ignore
